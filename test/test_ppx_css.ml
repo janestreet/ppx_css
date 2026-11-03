@@ -4,7 +4,6 @@ open Ppx_css
 open Test_util
 
 let loc = Test_util.loc_with_mock_name
-let () = Ppx_css_syntax.Preprocess_arguments.set_lazy_loading_optimization (Some true)
 
 let%expect_test "basic class" =
   test_struct
@@ -30,12 +29,7 @@ let%expect_test "basic class" =
     module Default : S =
       struct
         module For_referencing = struct let foo = {|foo_hash_48f0d5a990|} end
-        let foo =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__001___48f0d5a990__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|foo_hash_48f0d5a990|}))
+        let foo = Virtual_dom.Vdom.Attr.class_ {|foo_hash_48f0d5a990|}
       end
     include Default
     let default : t = (module Default)
@@ -45,9 +39,9 @@ let%expect_test "basic class" =
     let sheet_x__001___48f0d5a990__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__001___48f0d5a990__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__001___48f0d5a990__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__001___48f0d5a990__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -77,11 +71,12 @@ let%expect_test "charset" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__002___ec8e944011__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__002___ec8e944011__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
-    @charset "UTF-8";|}
+    @charset "UTF-8";|})
     |xxx}]
 ;;
 
@@ -135,8 +130,9 @@ let%expect_test "nested at rule" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__003___47750ccc00__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__003___47750ccc00__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     @media screen and (min-width: 900px) {
@@ -148,7 +144,7 @@ let%expect_test "nested at rule" =
           padding: 1rem 3rem;
         }
       }
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -190,15 +186,16 @@ let%expect_test "at rule" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__004___a834a8e1e6__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__004___a834a8e1e6__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     @media screen and (min-width: 900px) {
       article.my_foo_hash_a834a8e1e6 {
         padding: 1rem 3rem;
       }
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -238,12 +235,7 @@ let%expect_test "basic id" =
     module Default : S =
       struct
         module For_referencing = struct let foo = {|foo_hash_c4c785a1c3|} end
-        let foo =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__005___c4c785a1c3__group_0;
-                Virtual_dom.Vdom.Attr.id {|foo_hash_c4c785a1c3|}))
+        let foo = Virtual_dom.Vdom.Attr.id {|foo_hash_c4c785a1c3|}
       end
     include Default
     let default : t = (module Default)
@@ -253,9 +245,9 @@ let%expect_test "basic id" =
     let sheet_x__005___c4c785a1c3__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__005___c4c785a1c3__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__005___c4c785a1c3__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__005___c4c785a1c3__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -433,12 +425,7 @@ let%expect_test "animation" =
       struct
         module For_referencing =
           struct let spinner = {|spinner_hash_dfd410041d|} end
-        let spinner =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__006___dfd410041d__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|spinner_hash_dfd410041d|}))
+        let spinner = Virtual_dom.Vdom.Attr.class_ {|spinner_hash_dfd410041d|}
       end
     include Default
     let default : t = (module Default)
@@ -452,8 +439,21 @@ let%expect_test "animation" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__006___dfd410041d__1
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__006___dfd410041d__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    .spinner_hash_dfd410041d {
+      animation-name: spin;
+      animation-duration: 5000ms;
+      animation-iteration-count: infinite;
+      animation-timing-function: linear;
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__006___dfd410041d__1
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     @keyframes spin {
@@ -463,18 +463,6 @@ let%expect_test "animation" =
       to {
         transform: rotate(360deg);
       }
-    }|}
-    let update_sheet_lazy_fn_x__006___dfd410041d__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__006___dfd410041d__0
-           {|
-    /* app/foo/foo.ml */
-
-    .spinner_hash_dfd410041d {
-      animation-name: spin;
-      animation-duration: 5000ms;
-      animation-iteration-count: infinite;
-      animation-timing-function: linear;
     }|})
     |xxx}]
 ;;
@@ -533,18 +521,8 @@ let%expect_test "dont hash flag" =
           end
         let dont_hash_me = Virtual_dom.Vdom.Attr.class_ {|dont-hash-me|}
         let dont_hash_me_id = Virtual_dom.Vdom.Attr.id {|dont-hash-me-id|}
-        let hash_me =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__007___151702aef0__group_1;
-                Virtual_dom.Vdom.Attr.class_ {|hash-me_hash_151702aef0|}))
-        let hash_me_id =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__007___151702aef0__group_0;
-                Virtual_dom.Vdom.Attr.id {|hash-me-id_hash_151702aef0|}))
+        let hash_me = Virtual_dom.Vdom.Attr.class_ {|hash-me_hash_151702aef0|}
+        let hash_me_id = Virtual_dom.Vdom.Attr.id {|hash-me-id_hash_151702aef0|}
       end
     include Default
     let default : t = (module Default)
@@ -564,37 +542,40 @@ let%expect_test "dont hash flag" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__007___151702aef0__1
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__007___151702aef0__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    .hash-me_hash_151702aef0 {
+      color: black;
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__007___151702aef0__1
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     .dont-hash-me {
       color: green;
-    }|};
-      Inline_css.Private.update_stylesheet sheet_x__007___151702aef0__3
-        {|
-    /* app/foo/foo.ml */
-
-    #dont-hash-me-id {
-      color: white;
-    }|}
-    let update_sheet_lazy_fn_x__007___151702aef0__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__007___151702aef0__2
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__007___151702aef0__2
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     #hash-me-id_hash_151702aef0 {
       color: red;
     }|})
-    let update_sheet_lazy_fn_x__007___151702aef0__group_1 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__007___151702aef0__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__007___151702aef0__3
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hash-me_hash_151702aef0 {
-      color: black;
+    #dont-hash-me-id {
+      color: white;
     }|})
     |xxx}]
 ;;
@@ -820,7 +801,6 @@ module%test [@name "css_inliner_tests"] _ = struct
         ~css_string:s
         ~dont_hash_prefixes:[]
         ~stylesheet_location:loc
-        ~lazy_loading_optimization:Ppx_css_syntax.Preprocess_arguments.Lazy_graph
         ~disable_hashing:false
     in
     let sig_ = For_css_inliner.gen_sig ~stylesheet_location:loc s in
@@ -855,20 +835,20 @@ module%test [@name "css_inliner_tests"] _ = struct
                 let sheet_x__008___414385fefe__1 =
                   let sheet = Inline_css.Private.create_stylesheet () in
                   Inline_css.Private.append_stylesheet sheet; sheet
-                let update_sheet_lazy_fn_x__008___414385fefe__group_0 =
-                  lazy
-                    (Inline_css.Private.update_stylesheet
-                       sheet_x__008___414385fefe__0
+                let () =
+                  Inline_css.Private.update_stylesheet'
+                    sheet_x__008___414385fefe__0
+                    (Inline_css.Ppx_css_runtime.string
                        {|
       /* app/foo/foo.ml */
 
       .a_hash_414385fefe {
         color: green;
       }|})
-                let update_sheet_lazy_fn_x__008___414385fefe__group_1 =
-                  lazy
-                    (Inline_css.Private.update_stylesheet
-                       sheet_x__008___414385fefe__1
+                let () =
+                  Inline_css.Private.update_stylesheet'
+                    sheet_x__008___414385fefe__1
+                    (Inline_css.Ppx_css_runtime.string
                        {|
       /* app/foo/foo.ml */
 
@@ -894,18 +874,8 @@ module%test [@name "css_inliner_tests"] _ = struct
             module For_referencing =
               struct let a = {|a_hash_414385fefe|}
                      let b = {|b_hash_414385fefe|} end
-            let a =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__008___414385fefe__group_0;
-                    Virtual_dom.Vdom.Attr.class_ {|a_hash_414385fefe|}))
-            let b =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__008___414385fefe__group_1;
-                    Virtual_dom.Vdom.Attr.class_ {|b_hash_414385fefe|}))
+            let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_414385fefe|}
+            let b = Virtual_dom.Vdom.Attr.class_ {|b_hash_414385fefe|}
           end
         include Default
         let default : t = (module Default)
@@ -945,50 +915,26 @@ module%test [@name "css_inliner_tests"] _ = struct
             [@@@ocaml.warning "-60"]
             module Ppx_css_hoister_do_not_collide =
               struct
-                let sheet_x__008___414385fefe__0 =
-                  let sheet = Inline_css.Private.create_stylesheet () in
-                  Inline_css.Private.append_stylesheet sheet; sheet
-                let sheet_x__008___414385fefe__1 =
-                  let sheet = Inline_css.Private.create_stylesheet () in
-                  Inline_css.Private.append_stylesheet sheet; sheet
-                let update_sheet_lazy_fn_x__008___414385fefe__group_0 =
-                  lazy
-                    (Inline_css.Private.update_stylesheet
-                       sheet_x__008___414385fefe__0
-                       {|
-      /* app/foo/foo.ml */
-
-      .a_hash_414385fefe {
-        color: green;
-      }|})
-                let update_sheet_lazy_fn_x__008___414385fefe__group_1 =
-                  lazy
-                    (Inline_css.Private.update_stylesheet
-                       sheet_x__008___414385fefe__1
-                       {|
-      /* app/foo/foo.ml */
-
-      .b_hash_414385fefe {
-        color: white;
-      }|})
                 let sheet_x__009___c9570a2a37__0 =
                   let sheet = Inline_css.Private.create_stylesheet () in
                   Inline_css.Private.append_stylesheet sheet; sheet
                 let sheet_x__009___c9570a2a37__1 =
                   let sheet = Inline_css.Private.create_stylesheet () in
                   Inline_css.Private.append_stylesheet sheet; sheet
-                let update_sheet_lazy_fn_x__009___c9570a2a37__group_0 =
-                  lazy
-                    (Inline_css.Private.update_stylesheet
-                       sheet_x__009___c9570a2a37__0
+                let () =
+                  Inline_css.Private.update_stylesheet'
+                    sheet_x__009___c9570a2a37__0
+                    (Inline_css.Ppx_css_runtime.string
                        {|
       /* app/foo/foo.ml */
 
       .a_hash_c9570a2a37 {
         color: green;
-      }|};
-                     Inline_css.Private.update_stylesheet
-                       sheet_x__009___c9570a2a37__1
+      }|})
+                let () =
+                  Inline_css.Private.update_stylesheet'
+                    sheet_x__009___c9570a2a37__1
+                    (Inline_css.Ppx_css_runtime.string
                        {|
       /* app/foo/foo.ml */
 
@@ -1011,12 +957,7 @@ module%test [@name "css_inliner_tests"] _ = struct
         module Default : S =
           struct
             module For_referencing = struct let a = {|a_hash_c9570a2a37|} end
-            let a =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__009___c9570a2a37__group_0;
-                    Virtual_dom.Vdom.Attr.class_ {|a_hash_c9570a2a37|}))
+            let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_c9570a2a37|}
           end
         include Default
         let default : t = (module Default)
@@ -1129,12 +1070,7 @@ let%expect_test "apostrophe syntax" =
         let a = Virtual_dom.Vdom.Attr.class_ {|a|}
         let aa = Virtual_dom.Vdom.Attr.class_ {|aa|}
         let b = Virtual_dom.Vdom.Attr.class_ {|b|}
-        let bb =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__010___70849e24af__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|bb_hash_70849e24af|}))
+        let bb = Virtual_dom.Vdom.Attr.class_ {|bb_hash_70849e24af|}
       end
     include Default
     let default : t = (module Default)
@@ -1154,31 +1090,33 @@ let%expect_test "apostrophe syntax" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      (Inline_css.Private.update_stylesheet sheet_x__010___70849e24af__0
-         {|
+      Inline_css.Private.update_stylesheet' sheet_x__010___70849e24af__0
+        (Inline_css.Ppx_css_runtime.string {|
     /* app/foo/foo.ml */
 
     .b {
-    }|};
-       Inline_css.Private.update_stylesheet sheet_x__010___70849e24af__2
-         {|
-    /* app/foo/foo.ml */
-
-    .a {
-    }|});
-      Inline_css.Private.update_stylesheet sheet_x__010___70849e24af__3
-        {|
-    /* app/foo/foo.ml */
-
-    .aa {
-    }|}
-    let update_sheet_lazy_fn_x__010___70849e24af__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__010___70849e24af__1
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__010___70849e24af__1
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     .bb_hash_70849e24af {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__010___70849e24af__2
+        (Inline_css.Ppx_css_runtime.string {|
+    /* app/foo/foo.ml */
+
+    .a {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__010___70849e24af__3
+        (Inline_css.Ppx_css_runtime.string {|
+    /* app/foo/foo.ml */
+
+    .aa {
     }|})
     |xxx}]
 ;;
@@ -1247,12 +1185,7 @@ let%expect_test "ppx_css hashes variables" =
             let a = {|a_hash_66b0c989aa|}
             let my_variable = {|--my-variable_hash_66b0c989aa|}
           end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__011___66b0c989aa__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_66b0c989aa|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_66b0c989aa|}
       end
     include Default
     let default : t = (module Default)
@@ -1266,16 +1199,17 @@ let%expect_test "ppx_css hashes variables" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__011___66b0c989aa__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__011___66b0c989aa__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     :root {
       --my-variable_hash_66b0c989aa: green;
-    }|}
-    let update_sheet_lazy_fn_x__011___66b0c989aa__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__011___66b0c989aa__1
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__011___66b0c989aa__1
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -1355,12 +1289,7 @@ let%expect_test "nested variables" =
             let c = {|--c_hash_577da54a4b|}
             let navbar = {|navbar_hash_577da54a4b|}
           end
-        let navbar =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__015___577da54a4b__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|navbar_hash_577da54a4b|}))
+        let navbar = Virtual_dom.Vdom.Attr.class_ {|navbar_hash_577da54a4b|}
       end
     include Default
     let default : t = (module Default)
@@ -1374,18 +1303,19 @@ let%expect_test "nested variables" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__015___577da54a4b__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__015___577da54a4b__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     :root {
       --a_hash_577da54a4b: green;
       --b_hash_577da54a4b: green;
       --c_hash_577da54a4b: green;
-    }|}
-    let update_sheet_lazy_fn_x__015___577da54a4b__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__015___577da54a4b__1
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__015___577da54a4b__1
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -1437,18 +1367,8 @@ let%expect_test "collision of names between ids and classes results in an alert.
       struct
         module For_referencing = struct let foo = {|foo_hash_b313a0854a|} end
         let foo = Virtual_dom.Vdom.Attr.empty
-        let foo_class =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__019___b313a0854a__group_1;
-                Virtual_dom.Vdom.Attr.class_ {|foo_hash_b313a0854a|}))
-        let foo_id =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__019___b313a0854a__group_0;
-                Virtual_dom.Vdom.Attr.id {|foo_hash_b313a0854a|}))
+        let foo_class = Virtual_dom.Vdom.Attr.class_ {|foo_hash_b313a0854a|}
+        let foo_id = Virtual_dom.Vdom.Attr.id {|foo_hash_b313a0854a|}
       end
     include Default
     let default : t = (module Default)
@@ -1461,17 +1381,17 @@ let%expect_test "collision of names between ids and classes results in an alert.
     let sheet_x__019___b313a0854a__1 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__019___b313a0854a__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__019___b313a0854a__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__019___b313a0854a__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     #foo_hash_b313a0854a {
     }|})
-    let update_sheet_lazy_fn_x__019___b313a0854a__group_1 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__019___b313a0854a__1
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__019___b313a0854a__1
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -1524,18 +1444,8 @@ let%expect_test "behavior on sharing of id and class names" =
       struct
         module For_referencing = struct let a = {|a_hash_ff77223dd5|} end
         let a = Virtual_dom.Vdom.Attr.empty
-        let a_class =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__021___ff77223dd5__group_1;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_ff77223dd5|}))
-        let a_id =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__021___ff77223dd5__group_0;
-                Virtual_dom.Vdom.Attr.id {|a_hash_ff77223dd5|}))
+        let a_class = Virtual_dom.Vdom.Attr.class_ {|a_hash_ff77223dd5|}
+        let a_id = Virtual_dom.Vdom.Attr.id {|a_hash_ff77223dd5|}
       end
     include Default
     let default : t = (module Default)
@@ -1548,21 +1458,21 @@ let%expect_test "behavior on sharing of id and class names" =
     let sheet_x__021___ff77223dd5__1 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__021___ff77223dd5__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__021___ff77223dd5__1
-           {|
-    /* app/foo/foo.ml */
-
-    #a_hash_ff77223dd5 {
-    }|})
-    let update_sheet_lazy_fn_x__021___ff77223dd5__group_1 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__021___ff77223dd5__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__021___ff77223dd5__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     .a_hash_ff77223dd5 {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__021___ff77223dd5__1
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    #a_hash_ff77223dd5 {
     }|})
     |xxx}];
   test_sig
@@ -1660,19 +1570,21 @@ let%expect_test "dont_hash" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__022___a5675496ea__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__022___a5675496ea__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     .a-class {
       --a-variable: red;
-    }|};
-      Inline_css.Private.update_stylesheet sheet_x__022___a5675496ea__1
-        {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__022___a5675496ea__1
+        (Inline_css.Ppx_css_runtime.string {|
     /* app/foo/foo.ml */
 
     #an_id {
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -1778,12 +1690,7 @@ let%expect_test "dont_hash_prefixes" =
             let bg_color = {|--bg-color|}
             let fg_color = {|--fg-color_hash_853e9b013a|}
           end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__026___853e9b013a__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_853e9b013a|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_853e9b013a|}
       end
     include Default
     let default : t = (module Default)
@@ -1793,9 +1700,9 @@ let%expect_test "dont_hash_prefixes" =
     let sheet_x__026___853e9b013a__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__026___853e9b013a__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__026___853e9b013a__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__026___853e9b013a__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -1893,18 +1800,8 @@ let%expect_test "dont_hash_prefixes two different prefixes" =
             let b = {|b_hash_908634fc45|}
             let bb = {|--bb|}
           end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__030___908634fc45__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_908634fc45|}))
-        let b =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__030___908634fc45__group_1;
-                Virtual_dom.Vdom.Attr.class_ {|b_hash_908634fc45|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_908634fc45|}
+        let b = Virtual_dom.Vdom.Attr.class_ {|b_hash_908634fc45|}
       end
     include Default
     let default : t = (module Default)
@@ -1917,18 +1814,18 @@ let%expect_test "dont_hash_prefixes two different prefixes" =
     let sheet_x__030___908634fc45__1 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__030___908634fc45__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__030___908634fc45__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__030___908634fc45__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     .a_hash_908634fc45 {
       --aa: red;
     }|})
-    let update_sheet_lazy_fn_x__030___908634fc45__group_1 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__030___908634fc45__1
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__030___908634fc45__1
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -2015,13 +1912,14 @@ let%expect_test "Unsafe hashing warning is also blocked by [~dont_hash_prefixes]
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__034___d115ed8389__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__034___d115ed8389__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     :root {
       color: var(--cm-bg-color);
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -2058,24 +1956,29 @@ let%expect_test "Scary attributes shouldn't be hashed even if they look like sel
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      (Inline_css.Private.update_stylesheet sheet_x__038___2e70e65706__0
-         {|
+      Inline_css.Private.update_stylesheet' sheet_x__038___2e70e65706__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div:asdf(".m .n .o") {
-    }|};
-       Inline_css.Private.update_stylesheet sheet_x__038___2e70e65706__1
-         {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__038___2e70e65706__1
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div:asdf(.d .e .f) {
-    }|});
-      Inline_css.Private.update_stylesheet sheet_x__038___2e70e65706__2
-        {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__038___2e70e65706__2
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div:qwerty(.t .q .r) {
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -2112,24 +2015,29 @@ let%expect_test "Scary attributes shouldn't be hashed" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      (Inline_css.Private.update_stylesheet sheet_x__039___30526555a5__0
-         {|
+      Inline_css.Private.update_stylesheet' sheet_x__039___30526555a5__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div[has=".x .y .z"] {
-    }|};
-       Inline_css.Private.update_stylesheet sheet_x__039___30526555a5__1
-         {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__039___30526555a5__1
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div[attr='.a .b .c'] {
-    }|});
-      Inline_css.Private.update_stylesheet sheet_x__039___30526555a5__2
-        {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__039___30526555a5__2
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div[href=#] {
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -2172,21 +2080,11 @@ let%expect_test "classname and id's with the same name, but different auto-forci
           struct let a = {|a_hash_34f4bb1372|}
                  let b = {|b_hash_34f4bb1372|} end
         let a = Virtual_dom.Vdom.Attr.empty
-        let a_class =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__040___34f4bb1372__group_1;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_34f4bb1372|}))
+        let a_class = Virtual_dom.Vdom.Attr.class_ {|a_hash_34f4bb1372|}
         let a_id = Virtual_dom.Vdom.Attr.id {|a_hash_34f4bb1372|}
         let b = Virtual_dom.Vdom.Attr.empty
         let b_class = Virtual_dom.Vdom.Attr.class_ {|b_hash_34f4bb1372|}
-        let b_id =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__040___34f4bb1372__group_0;
-                Virtual_dom.Vdom.Attr.id {|b_hash_34f4bb1372|}))
+        let b_id = Virtual_dom.Vdom.Attr.id {|b_hash_34f4bb1372|}
       end
     include Default
     let default : t = (module Default)
@@ -2206,33 +2104,36 @@ let%expect_test "classname and id's with the same name, but different auto-forci
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__040___34f4bb1372__0
-        {|
-    /* app/foo/foo.ml */
-
-    :not(#a_hash_34f4bb1372) {
-    }|};
-      Inline_css.Private.update_stylesheet sheet_x__040___34f4bb1372__2
-        {|
-    /* app/foo/foo.ml */
-
-    :not(.b_hash_34f4bb1372) {
-    }|}
-    let update_sheet_lazy_fn_x__040___34f4bb1372__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__040___34f4bb1372__3
+      Inline_css.Private.update_stylesheet' sheet_x__040___34f4bb1372__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    #b_hash_34f4bb1372 {
+    :not(#a_hash_34f4bb1372) {
     }|})
-    let update_sheet_lazy_fn_x__040___34f4bb1372__group_1 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__040___34f4bb1372__1
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__040___34f4bb1372__1
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     .a_hash_34f4bb1372 {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__040___34f4bb1372__2
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    :not(.b_hash_34f4bb1372) {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__040___34f4bb1372__3
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    #b_hash_34f4bb1372 {
     }|})
     |xxx}]
 ;;
@@ -2273,26 +2174,11 @@ let%expect_test "classnames and items - transitive" =
           struct let a = {|a_hash_dba1924c19|}
                  let b = {|b_hash_dba1924c19|} end
         let a = Virtual_dom.Vdom.Attr.empty
-        let a_class =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__041___dba1924c19__group_1;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_dba1924c19|}))
+        let a_class = Virtual_dom.Vdom.Attr.class_ {|a_hash_dba1924c19|}
         let a_id = Virtual_dom.Vdom.Attr.id {|a_hash_dba1924c19|}
         let b = Virtual_dom.Vdom.Attr.empty
-        let b_class =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__041___dba1924c19__group_1;
-                Virtual_dom.Vdom.Attr.class_ {|b_hash_dba1924c19|}))
-        let b_id =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__041___dba1924c19__group_0;
-                Virtual_dom.Vdom.Attr.id {|b_hash_dba1924c19|}))
+        let b_class = Virtual_dom.Vdom.Attr.class_ {|b_hash_dba1924c19|}
+        let b_id = Virtual_dom.Vdom.Attr.id {|b_hash_dba1924c19|}
       end
     include Default
     let default : t = (module Default)
@@ -2308,27 +2194,29 @@ let%expect_test "classnames and items - transitive" =
     let sheet_x__041___dba1924c19__2 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__041___dba1924c19__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__041___dba1924c19__2
-           {|
-    /* app/foo/foo.ml */
-
-    :not(#a_hash_dba1924c19) #b_hash_dba1924c19 {
-    }|})
-    let update_sheet_lazy_fn_x__041___dba1924c19__group_1 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__041___dba1924c19__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__041___dba1924c19__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     .a_hash_dba1924c19 .b_hash_dba1924c19 {
-    }|};
-         Inline_css.Private.update_stylesheet sheet_x__041___dba1924c19__1
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__041___dba1924c19__1
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     :not(.a_hash_dba1924c19) .b_hash_dba1924c19 {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__041___dba1924c19__2
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    :not(#a_hash_dba1924c19) #b_hash_dba1924c19 {
     }|})
     |xxx}]
 ;;
@@ -2370,30 +2258,37 @@ let%expect_test "String attrs with identifiers should not be hashed" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      ((Inline_css.Private.update_stylesheet sheet_x__042___d29657b04e__0
-          {|
+      Inline_css.Private.update_stylesheet' sheet_x__042___d29657b04e__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div:asdf('.a .b .c') {
-    }|};
-        Inline_css.Private.update_stylesheet sheet_x__042___d29657b04e__1
-          {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__042___d29657b04e__1
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div:asdf(".a .b .c") {
-    }|});
-       Inline_css.Private.update_stylesheet sheet_x__042___d29657b04e__2
-         {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__042___d29657b04e__2
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div[foo=".a .b .c"] {
-    }|});
-      Inline_css.Private.update_stylesheet sheet_x__042___d29657b04e__3
-        {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__042___d29657b04e__3
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div[bar='.a .b .c'] {
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -2457,18 +2352,8 @@ let%expect_test "Known  css functions with identifiers should hash" =
             let g = {|g_hash_686651dd8b|}
             let h = {|h_hash_686651dd8b|}
           end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__043___686651dd8b__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_686651dd8b|}))
-        let b =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__043___686651dd8b__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|b_hash_686651dd8b|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_686651dd8b|}
+        let b = Virtual_dom.Vdom.Attr.class_ {|b_hash_686651dd8b|}
         let c = Virtual_dom.Vdom.Attr.class_ {|c_hash_686651dd8b|}
         let d = Virtual_dom.Vdom.Attr.class_ {|d_hash_686651dd8b|}
         let e = Virtual_dom.Vdom.Attr.class_ {|e_hash_686651dd8b|}
@@ -2494,31 +2379,36 @@ let%expect_test "Known  css functions with identifiers should hash" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      (Inline_css.Private.update_stylesheet sheet_x__043___686651dd8b__1
-         {|
-    /* app/foo/foo.ml */
-
-    div:not(.c_hash_686651dd8b + .d_hash_686651dd8b) {
-    }|};
-       Inline_css.Private.update_stylesheet sheet_x__043___686651dd8b__2
-         {|
-    /* app/foo/foo.ml */
-
-    div:where(.e_hash_686651dd8b ~ .f_hash_686651dd8b) {
-    }|});
-      Inline_css.Private.update_stylesheet sheet_x__043___686651dd8b__3
-        {|
-    /* app/foo/foo.ml */
-
-    div:is(.g_hash_686651dd8b > .h_hash_686651dd8b) {
-    }|}
-    let update_sheet_lazy_fn_x__043___686651dd8b__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__043___686651dd8b__0
+      Inline_css.Private.update_stylesheet' sheet_x__043___686651dd8b__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     div:has(.a_hash_686651dd8b .b_hash_686651dd8b) {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__043___686651dd8b__1
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    div:not(.c_hash_686651dd8b + .d_hash_686651dd8b) {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__043___686651dd8b__2
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    div:where(.e_hash_686651dd8b ~ .f_hash_686651dd8b) {
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__043___686651dd8b__3
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    div:is(.g_hash_686651dd8b > .h_hash_686651dd8b) {
     }|})
     |xxx}]
 ;;
@@ -2552,18 +2442,20 @@ let%expect_test "Doesn't throw on pseudoclasses without selectors" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__044___60b0c55bdb__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__044___60b0c55bdb__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     div:asdf() {
-    }|};
-      Inline_css.Private.update_stylesheet sheet_x__044___60b0c55bdb__1
-        {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__044___60b0c55bdb__1
+        (Inline_css.Ppx_css_runtime.string {|
     /* app/foo/foo.ml */
 
     div:bar {
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -2623,12 +2515,7 @@ let%expect_test "Can hash the selectors in known conditional atrules" =
             let e = {|e_hash_c7ae61994f|}
             let f = {|f_hash_c7ae61994f|}
           end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__045___c7ae61994f__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_c7ae61994f|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_c7ae61994f|}
         let b = Virtual_dom.Vdom.Attr.class_ {|b_hash_c7ae61994f|}
         let c = Virtual_dom.Vdom.Attr.class_ {|c_hash_c7ae61994f|}
         let d = Virtual_dom.Vdom.Attr.class_ {|d_hash_c7ae61994f|}
@@ -2662,59 +2549,70 @@ let%expect_test "Can hash the selectors in known conditional atrules" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      ((((Inline_css.Private.update_stylesheet sheet_x__045___c7ae61994f__0
-            {|
+      Inline_css.Private.update_stylesheet' sheet_x__045___c7ae61994f__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
-    /* These are currently known to be conditional at rules*/|};
-          Inline_css.Private.update_stylesheet sheet_x__045___c7ae61994f__2
-            {|
+    /* These are currently known to be conditional at rules*/|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__045___c7ae61994f__1
+        (Inline_css.Ppx_css_runtime.string
+           {|
+    /* app/foo/foo.ml */
+
+    @layer {
+      .a_hash_c7ae61994f {
+      }
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__045___c7ae61994f__2
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     @media print {
       .b_hash_c7ae61994f {
       }
-    }|});
-         Inline_css.Private.update_stylesheet sheet_x__045___c7ae61994f__3
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__045___c7ae61994f__3
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
     @supports {
       .c_hash_c7ae61994f {
       }
-    }|});
-        Inline_css.Private.update_stylesheet sheet_x__045___c7ae61994f__4
-          {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__045___c7ae61994f__4
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     @container page (width <= 980px) {
       .d_hash_c7ae61994f {
       }
-    }|});
-       Inline_css.Private.update_stylesheet sheet_x__045___c7ae61994f__5
-         {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__045___c7ae61994f__5
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     @when media (width > 3px) {
       .e_hash_c7ae61994f {
       }
-    }|});
-      Inline_css.Private.update_stylesheet sheet_x__045___c7ae61994f__6
-        {|
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__045___c7ae61994f__6
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     @else {
       .f_hash_c7ae61994f {
-      }
-    }|}
-    let update_sheet_lazy_fn_x__045___c7ae61994f__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__045___c7ae61994f__1
-           {|
-    /* app/foo/foo.ml */
-
-    @layer {
-      .a_hash_c7ae61994f {
       }
     }|})
     |xxx}]

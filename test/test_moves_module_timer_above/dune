@@ -2,12 +2,12 @@
  (name test_moves_module_timer_above)
  (libraries)
  (preprocess
-  (pps ppx_css -lazy-loading-optimization=true ppx_jane)))
+  (pps ppx_css ppx_jane -compare-require-explicit-locality)))
 
 (rule
  (targets test_moves_module_timer_above.pp-output)
+ (deps test_moves_module_timer_above.ml.pp)
  (alias default)
- (deps
-  (:first_dep test_moves_module_timer_above.ml.pp))
  (action
-  (bash "cp %{first_dep} %{targets}")))
+  (copy test_moves_module_timer_above.ml.pp
+    test_moves_module_timer_above.pp-output)))

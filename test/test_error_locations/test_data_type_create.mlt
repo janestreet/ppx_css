@@ -1,0 +1,117 @@
+open! Core
+module Virtual_dom = Fake_ppx_css_runtime_for_native_tests
+open Virtual_dom;;
+
+#print_line_numbers true
+
+let _ = [%css.ident ""]
+
+[%%expect
+  {|
+Line 7, characters 21-21:
+Error: ("Input string was normalized to an empty string" (input ""))
+|}]
+
+let _ = [%css.hex_color "zzz"]
+
+[%%expect
+  {|
+Line 15, characters 25-28:
+Error: [#zzz] is not a valid hex color string
+|}]
+
+let _ = [%css.custom_property_name ""]
+
+[%%expect
+  {|
+Line 23, characters 36-36:
+Error: [] is normalized to [--] which is not a valid custom property name
+|}]
+
+let _ = [%css.var ""]
+
+[%%expect
+  {|
+Line 31, characters 19-19:
+Error: [] is normalized to [--] which is not a valid custom property name
+|}]
+
+(* Default must come after the string *)
+let _ = [%css.var "" ~default:3.0]
+
+[%%expect
+  {|
+Line 40, characters 19-19:
+Error: [] is normalized to [--] which is not a valid custom property name
+|}]
+
+(* Default must come after the string *)
+let _ = [%css.var ident ~default:3.0]
+
+[%%expect
+  {|
+Line 49, characters 8-37:
+Error: Only constant strings can be used with [%css.var]. If you are trying to assign a default value, it must come after the var name.
+|}]
+
+(* Default must come after the string *)
+let _ = [%css.var ident ?default:3.0]
+
+[%%expect
+  {|
+Line 58, characters 8-37:
+Error: Only constant strings can be used with [%css.var]. If you are trying to assign a default value, it must come after the var name.
+|}]
+
+let _ = [%css.var "xx" ?foo:3.0]
+
+[%%expect
+  {|
+Line 66, characters 8-32:
+Error: Unexpected arguments for [%css.var]. Only [?default] or [~default] are allowed
+|}]
+
+let _ = [%css.var "xx" ~foo:3.0]
+
+[%%expect
+  {|
+Line 74, characters 8-32:
+Error: Unexpected arguments for [%css.var]. Only [?default] or [~default] are allowed
+|}]
+
+let _ = [%css.var "xx" 3.0]
+
+[%%expect
+  {|
+Line 82, characters 8-27:
+Error: Unexpected arguments for [%css.var]. Only [?default] or [~default] are allowed
+|}]
+
+let _ = [%css.var "xx" ~default:3.0 extra_arg]
+
+[%%expect
+  {|
+Line 90, characters 8-46:
+Error: Unexpected arguments for [%css.var]. Only [?default] or [~default] are allowed
+|}]
+
+(* Prove that defaults are applied correctly *)
+let () =
+  let (`Var (_, default)) = [%css.var "xx" ~default:3.0] in
+  Option.iter ~f:(fun default -> Float.to_string_hum default |> print_endline) default
+;;
+
+[%%expect
+  {|
+3.000
+|}]
+
+let () =
+  let (`Var (_, default)) = [%css.var "xx" ?default:(Some 3.0)] in
+  Option.iter ~f:(fun default -> Float.to_string_hum default |> print_endline) default
+;;
+
+[%%expect
+  {|
+3.000
+|}]

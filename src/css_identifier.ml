@@ -5,7 +5,7 @@ module T = struct
     | Id of string
     | Class of string
     | Variable of string
-  [@@deriving compare, variants, sexp, hash, equal]
+  [@@deriving compare ~localize, variants, sexp, hash, equal ~localize]
 end
 
 include Comparable.Make (T)

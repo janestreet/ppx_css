@@ -4,7 +4,7 @@ module T = struct
   type t =
     | Pattern
     | Expression
-  [@@deriving variants, compare, sexp, enumerate]
+  [@@deriving variants, compare ~localize, sexp, enumerate]
 end
 
 include Comparable.Make (T)

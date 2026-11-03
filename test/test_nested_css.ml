@@ -3,7 +3,6 @@ open! Ppxlib
 open! Ppx_css
 
 let loc = Test_util.loc_with_mock_name
-let () = Ppx_css_syntax.Preprocess_arguments.set_lazy_loading_optimization (Some true)
 
 module%test [@name "styled components tests"] _ = struct
   let test = Test_util.test_expression
@@ -28,12 +27,7 @@ module%test [@name "styled components tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__001___d1eeb90a40__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_d1eeb90a40|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_d1eeb90a40|}
             end
         end in Ppx_css_anonymous_style__002_.foo__inline_class
       Hoisted context:
@@ -41,9 +35,9 @@ module%test [@name "styled components tests"] _ = struct
       let sheet_x__001___d1eeb90a40__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__001___d1eeb90a40__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__001___d1eeb90a40__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__001___d1eeb90a40__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -153,18 +147,8 @@ module%test [@name "stylesheet components tests"] _ = struct
               let a = {|a_hash_48837b6400|}
               let foo = {|foo_hash_48837b6400|}
             end
-          let a =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__003___48837b6400__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|a_hash_48837b6400|}))
-          let foo =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__003___48837b6400__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|foo_hash_48837b6400|}))
+          let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_48837b6400|}
+          let foo = Virtual_dom.Vdom.Attr.class_ {|foo_hash_48837b6400|}
         end
       include Default
       let default : t = (module Default)
@@ -174,9 +158,9 @@ module%test [@name "stylesheet components tests"] _ = struct
       let sheet_x__003___48837b6400__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__003___48837b6400__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__003___48837b6400__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__003___48837b6400__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -244,12 +228,7 @@ module%test [@name "stylesheet components tests"] _ = struct
           module For_referencing =
             struct let a = {|a_hash_a954182249|}
                    let foo = {|foo|} end
-          let a =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__004___a954182249__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|a_hash_a954182249|}))
+          let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_a954182249|}
           let foo = Virtual_dom.Vdom.Attr.class_ {|foo|}
         end
       include Default
@@ -260,9 +239,9 @@ module%test [@name "stylesheet components tests"] _ = struct
       let sheet_x__004___a954182249__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__004___a954182249__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__004___a954182249__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__004___a954182249__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -306,12 +285,7 @@ module%test [@name "stylesheet components tests"] _ = struct
           module For_referencing =
             struct let a = {|a_hash_d505e893c7|}
                    let foo = {|foo|} end
-          let a =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__005___d505e893c7__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|a_hash_d505e893c7|}))
+          let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_d505e893c7|}
           let foo = Virtual_dom.Vdom.Attr.class_ {|foo|}
         end
       include Default
@@ -322,9 +296,9 @@ module%test [@name "stylesheet components tests"] _ = struct
       let sheet_x__005___d505e893c7__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__005___d505e893c7__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__005___d505e893c7__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__005___d505e893c7__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -411,14 +385,15 @@ let%expect_test "Hoisting behavior for :not(.a) { .b {} }" =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__006___f1b5a8dedb__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__006___f1b5a8dedb__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     :not(.a_hash_f1b5a8dedb) {
       .b_hash_f1b5a8dedb {
       }
-    }|}
+    }|})
     |xxx}]
 ;;
 
@@ -449,12 +424,7 @@ let%expect_test "Hoisting behavior for :not(.a) .b { }" =
           struct let a = {|a_hash_8926a2bb59|}
                  let b = {|b_hash_8926a2bb59|} end
         let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_8926a2bb59|}
-        let b =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__007___8926a2bb59__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|b_hash_8926a2bb59|}))
+        let b = Virtual_dom.Vdom.Attr.class_ {|b_hash_8926a2bb59|}
       end
     include Default
     let default : t = (module Default)
@@ -464,9 +434,9 @@ let%expect_test "Hoisting behavior for :not(.a) .b { }" =
     let sheet_x__007___8926a2bb59__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__007___8926a2bb59__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__007___8926a2bb59__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__007___8926a2bb59__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -501,12 +471,7 @@ let%expect_test "Testing nested CSS with more combinations of [:not], and [:wher
     module Default : S =
       struct
         module For_referencing = struct let a = {|a_hash_73765a197b|} end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__008___73765a197b__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_73765a197b|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_73765a197b|}
       end
     include Default
     let default : t = (module Default)
@@ -516,9 +481,9 @@ let%expect_test "Testing nested CSS with more combinations of [:not], and [:wher
     let sheet_x__008___73765a197b__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__008___73765a197b__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__008___73765a197b__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__008___73765a197b__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -553,12 +518,7 @@ let%expect_test "Testing nested CSS with more combinations of [:not], and [:wher
     module Default : S =
       struct
         module For_referencing = struct let a = {|a_hash_b74f0748da|} end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__009___b74f0748da__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_b74f0748da|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_b74f0748da|}
       end
     include Default
     let default : t = (module Default)
@@ -568,9 +528,9 @@ let%expect_test "Testing nested CSS with more combinations of [:not], and [:wher
     let sheet_x__009___b74f0748da__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__009___b74f0748da__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__009___b74f0748da__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__009___b74f0748da__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -616,14 +576,15 @@ let%expect_test "Testing nested CSS with more combinations of [:not], and [:wher
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
     let () =
-      Inline_css.Private.update_stylesheet sheet_x__010___3764702bf9__0
-        {|
+      Inline_css.Private.update_stylesheet' sheet_x__010___3764702bf9__0
+        (Inline_css.Ppx_css_runtime.string
+           {|
     /* app/foo/foo.ml */
 
     .a_hash_3764702bf9 {
       :not(:where(&)) {
         background-color: tomato;
       }
-    }|}
+    }|})
     |xxx}]
 ;;

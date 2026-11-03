@@ -1,0 +1,224 @@
+open! Core
+module Virtual_dom = Fake_ppx_css_runtime_for_native_tests
+open Virtual_dom;;
+
+#print_line_numbers true
+
+let x : Virtual_dom.Vdom.Attr.t =
+  [%css
+    {|
+  width: calc(4 * 100% * %{`Seconds 3.} + %{`Px 3.});
+|}]
+;;
+
+[%%expect
+  {|
+Line 10, characters 27-38:
+Error: This constructor has type [> `Seconds of float ]
+       but an expression was expected of type
+         [< `Cap of float
+          | `Ch of float
+          | `Cm of float
+          | `Dvb of Core.Percent.t
+          | `Dvh of Core.Percent.t
+          | `Dvi of Core.Percent.t
+          | `Dvmax of Core.Percent.t
+          | `Dvmin of Core.Percent.t
+          | `Dvw of Core.Percent.t
+          | `Em of float
+          | `Ex of float
+          | `Ic of float
+          | `Inch of float
+          | `Lh of float
+          | `Lvb of Core.Percent.t
+          | `Lvh of Core.Percent.t
+          | `Lvi of Core.Percent.t
+          | `Lvmax of Core.Percent.t
+          | `Lvmin of Core.Percent.t
+          | `Lvw of Core.Percent.t
+          | `Mm of float
+          | `Percent of Core.Percent.t
+          | `Pica of float
+          | `Pt of float
+          | `Px of float
+          | `Quarter_mm of float
+          | `Rcap of float
+          | `Rch of float
+          | `Rem of float
+          | `Rex of float
+          | `Ric of float
+          | `Rlh of float
+          | `Svb of Core.Percent.t
+          | `Svh of Core.Percent.t
+          | `Svi of Core.Percent.t
+          | `Svmax of Core.Percent.t
+          | `Svmin of Core.Percent.t
+          | `Svw of Core.Percent.t
+          | `Var of Css_data_type.Custom_property_name.t * 'a option
+          | `Vb of Core.Percent.t
+          | `Vh of Core.Percent.t
+          | `Vi of Core.Percent.t
+          | `Vmax of Core.Percent.t
+          | `Vmin of Core.Percent.t
+          | `Vw of Core.Percent.t
+          | `Zero ]
+         as 'a
+       The second variant type does not allow tag(s) `Seconds
+|}]
+
+let x : Virtual_dom.Vdom.Attr.t =
+  (* We can't interpolate ints or floats since the width property doesn't accept either as
+     valid. I think this is ok. If we want to multiply by a number, we can do that in the
+     CSS and not in the interpolated blocks, which is probably better for readability.
+     Adding an int/float to a value that doesn't accept those makes the expression invalid *)
+  [%css
+    {|
+  width: calc(4 * 100% * %{`Float 3.} + %{`Px 3.});
+|}]
+;;
+
+[%%expect
+  {|
+Line 76, characters 27-36:
+Error: This constructor has type [> `Float of float ]
+       but an expression was expected of type
+         [< `Cap of float
+          | `Ch of float
+          | `Cm of float
+          | `Dvb of Core.Percent.t
+          | `Dvh of Core.Percent.t
+          | `Dvi of Core.Percent.t
+          | `Dvmax of Core.Percent.t
+          | `Dvmin of Core.Percent.t
+          | `Dvw of Core.Percent.t
+          | `Em of float
+          | `Ex of float
+          | `Ic of float
+          | `Inch of float
+          | `Lh of float
+          | `Lvb of Core.Percent.t
+          | `Lvh of Core.Percent.t
+          | `Lvi of Core.Percent.t
+          | `Lvmax of Core.Percent.t
+          | `Lvmin of Core.Percent.t
+          | `Lvw of Core.Percent.t
+          | `Mm of float
+          | `Percent of Core.Percent.t
+          | `Pica of float
+          | `Pt of float
+          | `Px of float
+          | `Quarter_mm of float
+          | `Rcap of float
+          | `Rch of float
+          | `Rem of float
+          | `Rex of float
+          | `Ric of float
+          | `Rlh of float
+          | `Svb of Core.Percent.t
+          | `Svh of Core.Percent.t
+          | `Svi of Core.Percent.t
+          | `Svmax of Core.Percent.t
+          | `Svmin of Core.Percent.t
+          | `Svw of Core.Percent.t
+          | `Var of Css_data_type.Custom_property_name.t * 'a option
+          | `Vb of Core.Percent.t
+          | `Vh of Core.Percent.t
+          | `Vi of Core.Percent.t
+          | `Vmax of Core.Percent.t
+          | `Vmin of Core.Percent.t
+          | `Vw of Core.Percent.t
+          | `Zero ]
+         as 'a
+       The second variant type does not allow tag(s) `Float
+|}]
+
+let x : Virtual_dom.Vdom.Attr.t =
+  (* [round()] accepts a [<rounding-strategy>], which we currently have inlined into
+     [round()]. I think it's fine to not allow this value to be interpolated, as I doubt
+     many people are going to use [round()] in general, and I also doubt they'd want to
+     round the value based off of an ocaml variable. I'd assume they'd set this value in
+     CSS *)
+  [%css
+    {|
+  width: round(%{`Nearest} 3.5px);
+|}]
+;;
+
+[%%expect
+  {|
+Line 143, characters 17-25:
+Error: The constructor `Nearest has type [> `Nearest ]
+       but an expression was expected of type
+         [< `Cap of float
+          | `Ch of float
+          | `Cm of float
+          | `Dvb of Core.Percent.t
+          | `Dvh of Core.Percent.t
+          | `Dvi of Core.Percent.t
+          | `Dvmax of Core.Percent.t
+          | `Dvmin of Core.Percent.t
+          | `Dvw of Core.Percent.t
+          | `Em of float
+          | `Ex of float
+          | `Ic of float
+          | `Inch of float
+          | `Lh of float
+          | `Lvb of Core.Percent.t
+          | `Lvh of Core.Percent.t
+          | `Lvi of Core.Percent.t
+          | `Lvmax of Core.Percent.t
+          | `Lvmin of Core.Percent.t
+          | `Lvw of Core.Percent.t
+          | `Mm of float
+          | `Percent of Core.Percent.t
+          | `Pica of float
+          | `Pt of float
+          | `Px of float
+          | `Quarter_mm of float
+          | `Rcap of float
+          | `Rch of float
+          | `Rem of float
+          | `Rex of float
+          | `Ric of float
+          | `Rlh of float
+          | `Svb of Core.Percent.t
+          | `Svh of Core.Percent.t
+          | `Svi of Core.Percent.t
+          | `Svmax of Core.Percent.t
+          | `Svmin of Core.Percent.t
+          | `Svw of Core.Percent.t
+          | `Var of Css_data_type.Custom_property_name.t * 'a option
+          | `Vb of Core.Percent.t
+          | `Vh of Core.Percent.t
+          | `Vi of Core.Percent.t
+          | `Vmax of Core.Percent.t
+          | `Vmin of Core.Percent.t
+          | `Vw of Core.Percent.t
+          | `Zero ]
+         as 'a
+       The second variant type does not allow tag(s) `Nearest
+|}]
+
+let x : Virtual_dom.Vdom.Attr.t =
+  (* [calc()] used in the [from] position of a modern syntax CSS color should allow for
+     specific color keywords. I doubt users will want to interpolate these color keywords,
+     so I think it's fine to not include here. *)
+  [%css
+    {|
+  color: rgba(from calc(%{`R} * {`Percent.of_mult 0.5}) 255 255 255 / 0.3);
+|}]
+;;
+
+[%%expect
+  {|
+Line 208, characters 26-28:
+Error: The constructor `R has type [> `R ]
+       but an expression was expected of type
+         [< `Float of float
+          | `Int of int
+          | `Number_with_exponent of float * int
+          | `Percent of Core.Percent.t
+          | `Var of Css_data_type.Custom_property_name.t * 'a option ]
+         as 'a
+       The second variant type does not allow tag(s) `R
+|}]

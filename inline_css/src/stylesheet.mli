@@ -10,6 +10,7 @@ end
 type t = Style_sheet.t Js.t
 
 val update_stylesheet : t -> string -> unit
+val update_stylesheet' : t -> Js.js_string Js.t -> unit
 val delete_stylesheet : t -> unit
 val create_stylesheet : unit -> t Or_error.t
 val append_stylesheet : t -> unit

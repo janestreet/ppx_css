@@ -4,4 +4,4 @@
  (libraries core css_parser_common css_parser_lexer compiler-libs.common
    core_kernel.reversed_list)
  (preprocess
-  (pps ppx_jane ppxlib.traverse)))
+  (pps ppx_jane ppxlib.traverse -compare-require-explicit-locality)))

@@ -3,7 +3,6 @@ open Ppxlib
 
 let test = Test_util.test_expression
 let loc = Test_util.loc_with_mock_name
-let () = Ppx_css_syntax.Preprocess_arguments.set_lazy_loading_optimization (Some true)
 
 let%expect_test "with classes" =
   test
@@ -22,12 +21,7 @@ let%expect_test "with classes" =
         include
           struct
             let foo__inline_class =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__001___bfaee5db74__group_0;
-                    Virtual_dom.Vdom.Attr.class_
-                      {|foo__inline_class_hash_bfaee5db74|}))
+              Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_bfaee5db74|}
           end
       end in Ppx_css_anonymous_style__002_.foo__inline_class
     Hoisted context:
@@ -35,9 +29,9 @@ let%expect_test "with classes" =
     let sheet_x__001___bfaee5db74__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__001___bfaee5db74__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__001___bfaee5db74__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__001___bfaee5db74__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -94,12 +88,7 @@ let%expect_test "with ids" =
         include
           struct
             let foo__inline_class =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__003___1e7f0d9be6__group_0;
-                    Virtual_dom.Vdom.Attr.class_
-                      {|foo__inline_class_hash_1e7f0d9be6|}))
+              Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_1e7f0d9be6|}
           end
       end in Ppx_css_anonymous_style__004_.foo__inline_class
     Hoisted context:
@@ -107,9 +96,9 @@ let%expect_test "with ids" =
     let sheet_x__003___1e7f0d9be6__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__003___1e7f0d9be6__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__003___1e7f0d9be6__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__003___1e7f0d9be6__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -139,12 +128,7 @@ let%expect_test "with variables" =
         include
           struct
             let foo__inline_class =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__005___6895ae2863__group_0;
-                    Virtual_dom.Vdom.Attr.class_
-                      {|foo__inline_class_hash_6895ae2863|}))
+              Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_6895ae2863|}
           end
       end in Ppx_css_anonymous_style__006_.foo__inline_class
     Hoisted context:
@@ -152,9 +136,9 @@ let%expect_test "with variables" =
     let sheet_x__005___6895ae2863__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__005___6895ae2863__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__005___6895ae2863__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__005___6895ae2863__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -185,12 +169,7 @@ let%expect_test {|ppx css does structure item generation check does not work wit
         include
           struct
             let foo__inline_class =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__007___c455637f30__group_0;
-                    Virtual_dom.Vdom.Attr.class_
-                      {|foo__inline_class_hash_c455637f30|}))
+              Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_c455637f30|}
           end
       end in Ppx_css_anonymous_style__008_.foo__inline_class
     Hoisted context:
@@ -198,9 +177,9 @@ let%expect_test {|ppx css does structure item generation check does not work wit
     let sheet_x__007___c455637f30__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__007___c455637f30__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__007___c455637f30__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__007___c455637f30__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -231,12 +210,7 @@ let%expect_test {|Sanitizing hyphens vs underscores are respected.|} =
         include
           struct
             let foo__inline_class =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__009___64fffabf77__group_0;
-                    Virtual_dom.Vdom.Attr.class_
-                      {|foo__inline_class_hash_64fffabf77|}))
+              Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_64fffabf77|}
           end
       end in Ppx_css_anonymous_style__010_.foo__inline_class
     Hoisted context:
@@ -244,9 +218,9 @@ let%expect_test {|Sanitizing hyphens vs underscores are respected.|} =
     let sheet_x__009___64fffabf77__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__009___64fffabf77__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__009___64fffabf77__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__009___64fffabf77__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 

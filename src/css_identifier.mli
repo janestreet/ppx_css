@@ -4,7 +4,7 @@ type t =
   | Id of string
   | Class of string
   | Variable of string
-[@@deriving compare, variants, sexp, hash, equal]
+[@@deriving compare ~localize, variants, sexp, hash, equal ~localize]
 
 include Comparable.S with type t := t
 include Hashable.S with type t := t

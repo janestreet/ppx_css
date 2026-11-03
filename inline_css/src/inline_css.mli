@@ -13,6 +13,11 @@ module Private : sig
   val prepend_stylesheet : Stylesheet.t Or_error.t -> unit
   val update_stylesheet : Stylesheet.t Or_error.t -> string -> unit
 
+  val update_stylesheet'
+    :  Stylesheet.t Or_error.t
+    -> Js_of_ocaml.Js.js_string Js_of_ocaml.Js.t
+    -> unit
+
   module Dynamic = Inline_css_dynamic
 end
 
@@ -20,6 +25,12 @@ end
    shadowed *)
 module Ppx_css_runtime : sig
   val force : 'a lazy_t -> 'a
+
+  (** [string] is re-exported so that we can use it in the css dune build rule *)
+  external string
+    :  string
+    -> Js_of_ocaml.Js.js_string Js_of_ocaml.Js.t
+    = "caml_jsstring_of_string"
 end
 
 module For_testing : sig

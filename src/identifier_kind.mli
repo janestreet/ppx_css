@@ -3,7 +3,7 @@ open! Core
 type t =
   | Pattern
   | Expression
-[@@deriving variants, compare, sexp]
+[@@deriving variants, compare ~localize, sexp]
 
 include Comparable.S with type t := t
 

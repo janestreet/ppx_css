@@ -271,7 +271,7 @@ and parse_pseudo_class_like_selector ~kind tokens =
     *)
     let pseudoclass_functions_with_selectors_matches_fn =
       List.mem
-        ~equal:[%equal: string]
+        ~equal:([%equal: string] [@mode local])
         [ "has"; "is"; "where"; "not" ]
         (String.lowercase fn)
     in

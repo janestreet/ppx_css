@@ -10,7 +10,7 @@ type dimension_with_exponent = string * Numeric_value.t * Exponent.t option * st
 module Interpolation_sigil = Token.Sigil
 
 module rec Stylesheet : sig
-  type t = Rule.t list with_loc [@@deriving sexp_of, equal]
+  type t = Rule.t list with_loc [@@deriving sexp_of, equal ~localize]
 end
 
 and Rule : sig
@@ -19,7 +19,7 @@ and Rule : sig
     | At_rule of At_rule.t
     | Style_rule of Style_rule.t
     | Comment of comment
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Declaration_list : sig
@@ -29,17 +29,17 @@ and Declaration_list : sig
       | Declaration of Declaration.t with_loc
       | Qualified_rule of Qualified_rule.t with_loc
       | Comment of comment
-    [@@deriving sexp_of, equal]
+    [@@deriving sexp_of, equal ~localize]
   end
 
-  type t = Element.t list with_loc [@@deriving sexp_of, equal]
+  type t = Element.t list with_loc [@@deriving sexp_of, equal ~localize]
 end
 
 and At_rule : sig
   type block_type =
     | Declaration_list of Declaration_list.t
     | Style_block of Style_block.t
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 
   type t =
     { name : string
@@ -47,7 +47,7 @@ and At_rule : sig
     ; block : block_type option
     ; loc : Location.t
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Qualified_rule : sig
@@ -56,7 +56,7 @@ and Qualified_rule : sig
     ; block : Declaration_list.t
     ; loc : Location.t
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Style_rule : sig
@@ -65,7 +65,7 @@ and Style_rule : sig
     ; block : Style_block.t
     ; loc : Location.t
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Simple_block : sig
@@ -73,7 +73,7 @@ and Simple_block : sig
     | Brace of Component_value.t with_loc list with_loc
     | Bracket of Component_value.t with_loc list with_loc
     | Paren of Component_value.t with_loc list with_loc
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Component_value : sig
@@ -105,7 +105,7 @@ and Component_value : sig
     | Right_brace
     | Right_paren
     | Right_bracket
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Declaration : sig
@@ -114,7 +114,7 @@ and Declaration : sig
     ; value : Component_value.t with_loc list with_loc
     ; important : bool with_comments
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Style_block : sig
@@ -123,10 +123,10 @@ and Style_block : sig
       | Rule of Rule.t with_loc
       | Declaration of Declaration.t with_loc
       | Comment of comment
-    [@@deriving sexp_of, equal]
+    [@@deriving sexp_of, equal ~localize]
   end
 
-  type t = Block_element.t list with_loc [@@deriving sexp_of, equal]
+  type t = Block_element.t list with_loc [@@deriving sexp_of, equal ~localize]
 end
 
 and Selector : sig
@@ -138,7 +138,7 @@ and Selector : sig
     | Pseudoelement of Pseudoclass_element_selector.t
     | Type of (string * string option)
     | Ampersand
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Pseudoclass_element_selector : sig
@@ -146,7 +146,7 @@ and Pseudoclass_element_selector : sig
     | Ident of string
     | Function of (string with_loc * Component_value.t with_loc list)
     | Function_with_selectors of (string with_loc with_comments * Selector_list.t)
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Combinator : sig
@@ -156,11 +156,11 @@ and Combinator : sig
     | Subsequent_sibling
     | Next_sibling
     | Column
-  [@@deriving sexp_of, compare, equal]
+  [@@deriving sexp_of, compare ~localize, equal ~localize]
 end
 
 and Compound_selector : sig
-  type t = Selector.t with_loc with_comments list [@@deriving sexp_of, equal]
+  type t = Selector.t with_loc with_comments list [@@deriving sexp_of, equal ~localize]
 end
 
 and Complex_selector : sig
@@ -169,13 +169,15 @@ and Complex_selector : sig
     | Combinator of Combinator.t with_loc
   [@@deriving sexp_of]
 
-  type t = selector_or_combinator with_comments list with_loc [@@deriving sexp_of, equal]
+  type t = selector_or_combinator with_comments list with_loc
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Selector_list : sig
-  type t = Complex_selector.t with_comments list with_loc [@@deriving sexp_of, equal]
+  type t = Complex_selector.t with_comments list with_loc
+  [@@deriving sexp_of, equal ~localize]
 end
 
 module For_apply_style : sig
-  type t = Component_value.t with_loc list with_loc [@@deriving sexp_of, equal]
+  type t = Component_value.t with_loc list with_loc [@@deriving sexp_of, equal ~localize]
 end

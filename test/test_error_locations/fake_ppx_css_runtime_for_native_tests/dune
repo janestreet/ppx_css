@@ -1,5 +1,5 @@
 (library
  (name fake_ppx_css_runtime_for_native_tests)
- (libraries core)
+ (libraries core ppx_css_runtime)
  (preprocess
   (pps ppx_jane -compare-require-explicit-locality)))

@@ -8,9 +8,17 @@ let ppx_css_expression_to_structure_item ~loc expression =
   [%stri let () = Inline_css.Private.append [%e expression]]
 ;;
 
+let reset () = registry := Reversed_list.[]
+
+let take () =
+  let items = Reversed_list.rev !registry in
+  reset ();
+  items
+;;
+
 let create_hoisted_module ~loc =
   let open (val Ast_builder.make loc) in
-  let modules = Reversed_list.rev !registry |> pmod_structure in
+  let modules = take () |> pmod_structure in
   let module_ =
     pstr_module
       (module_binding
@@ -20,9 +28,7 @@ let create_hoisted_module ~loc =
   [%stri
     open struct
       (* This warning is at the `open struct` level, so it should not affect the warnings
-         thrown by the values within the module itself. We've also added error throwing
-         that's a bit more specific within the lazy sheets code, so this should be safe to
-         do *)
+         thrown by the values within the module itself. *)
       [@@@ocaml.warning "-60"]
 
       [%%i module_]

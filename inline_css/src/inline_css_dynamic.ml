@@ -2,7 +2,7 @@ open! Core
 open Virtual_dom
 
 module Input = struct
-  type t = string [@@deriving sexp_of, equal]
+  type t = string [@@deriving sexp_of, equal ~localize]
 
   let combine = ( ^ )
 end
@@ -48,6 +48,6 @@ module S = struct
   ;;
 end
 
-module Hook = Vdom.Attr.Hooks.Make (S)
+module Hook = Vdom.Attr.Hooks.Make_js_of_ocaml (S)
 
 let attr s = Vdom.Attr.create_hook "inline-css-dynamic" (Hook.create s)

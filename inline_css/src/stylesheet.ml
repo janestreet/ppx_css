@@ -45,9 +45,11 @@ module Style_sheet = struct
     | None -> Or_error.error_string "window.CSSStyleSheet doesn't exist"
   ;;
 
-  let update (t : t Js.t) (css_string : string) : unit =
-    t##replaceSync (Js.string css_string)
+  let update' (t : t Js.t) (css_string : Js.js_string Js.t) : unit =
+    t##replaceSync css_string
   ;;
+
+  let update (t : t Js.t) (css_string : string) : unit = update' t (Js.string css_string)
 
   let delete : t Js.t -> unit =
     let f =
@@ -66,6 +68,7 @@ type t = Style_sheet.t Js.t
 
 let delete_stylesheet = Style_sheet.delete
 let update_stylesheet = Style_sheet.update
+let update_stylesheet' = Style_sheet.update'
 let create_stylesheet = Style_sheet.create
 let append_stylesheet = Style_sheet.append
 let prepend_stylesheet = Style_sheet.prepend

@@ -110,8 +110,8 @@ val process : while_:Match.t -> f:(Token.t -> unit) -> t -> unit
 val fold_until
   :  t
   -> init:'a
-  -> f:local_ ('a -> token_with_loc -> ('a, 'b) Base.Continue_or_stop.t)
-  -> finish:local_ ('a -> 'b)
+  -> f:('a -> token_with_loc -> ('a, 'b) Base.Continue_or_stop.t) @ local
+  -> finish:('a -> 'b) @ local
   -> 'b
 
 val throw_error_if_next_token_matches : error_msg:string -> f:Match.t -> t -> unit

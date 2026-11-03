@@ -32,7 +32,7 @@ module Match = struct
     | Any t_list -> List.exists ~f:(fun t -> f t (token, loc)) t_list
     | Matches matches -> matches token
     | Is variant ->
-      [%equal: Token.Typed_variant.Packed.t]
+      ([%equal: Token.Typed_variant.Packed.t] [@mode local])
         { f = T variant }
         (Token.Typed_variant.which token)
     | Equals other_token -> Token.equal token other_token

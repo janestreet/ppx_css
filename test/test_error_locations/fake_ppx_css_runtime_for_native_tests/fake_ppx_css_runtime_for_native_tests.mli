@@ -22,7 +22,18 @@ module Css_gen : sig
   end
 end
 
+module Js_of_ocaml : sig
+  module Js : sig
+    type js_string
+    type 'a t
+  end
+end
+
 module Inline_css : sig
+  module Ppx_css_runtime : sig
+    val string : string -> Js_of_ocaml.Js.js_string Js_of_ocaml.Js.t
+  end
+
   module Private : sig
     module Stylesheet : sig
       type t
@@ -32,5 +43,8 @@ module Inline_css : sig
     val append_stylesheet : Stylesheet.t -> unit
     val append : _ -> unit
     val update_stylesheet : _ -> string -> unit
+    val update_stylesheet' : _ -> Js_of_ocaml.Js.js_string Js_of_ocaml.Js.t -> unit
   end
 end
+
+module Ppx_css_runtime = Ppx_css_runtime

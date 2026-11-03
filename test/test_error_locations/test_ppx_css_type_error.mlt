@@ -7,9 +7,9 @@ open Virtual_dom;;
 let x : Virtual_dom.Vdom.Attr.t =
   [%css
     {|
-  background-color: %{"foo"#Css_gen.Color};
-  height : %{"bar"#Css_gen.Color};
-  width: %{Int.to_float 1};
+  background-color: #{"foo"#Css_gen.Color};
+  height : #{"bar"#Css_gen.Color};
+  width: #{Int.to_float 1};
 |}]
 ;;
 

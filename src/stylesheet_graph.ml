@@ -2,7 +2,7 @@ open! Core
 
 module V = struct
   module T = struct
-    type t = Css_identifier.t [@@deriving compare, sexp, hash, equal]
+    type t = Css_identifier.t [@@deriving compare ~localize, sexp, hash, equal ~localize]
   end
 
   include Hashable.Make (T)

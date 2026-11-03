@@ -1,12 +1,12 @@
 open! Core
 open Css_parser_common
 
-type 'a with_loc = 'a * (Location.t[@equal.ignore]) [@@deriving equal]
+type 'a with_loc = 'a * (Location.t[@equal.ignore]) [@@deriving equal ~localize]
 
 let sexp_of_with_loc sexp_of_a (a, _) = sexp_of_a a
 
-type comment = string * (Location.t[@equal.ignore]) [@@deriving equal]
-and 'a with_comments = 'a * comment list [@@deriving equal]
+type comment = string * (Location.t[@equal.ignore]) [@@deriving equal ~localize]
+and 'a with_comments = 'a * comment list [@@deriving equal ~localize]
 
 let sexp_of_comment (comment, _) = [%sexp (comment : string)]
 
@@ -18,10 +18,10 @@ let sexp_of_with_comments sexp_of_a (a, comments) =
 ;;
 
 type num_with_exponent = string * Numeric_value.t * Exponent.t option
-[@@deriving sexp_of, equal]
+[@@deriving sexp_of, equal ~localize]
 
 and dimension_with_exponent = string * Numeric_value.t * Exponent.t option * string
-[@@deriving sexp_of, equal]
+[@@deriving sexp_of, equal ~localize]
 
 and numeric_value = Numeric_value.t
 and exponent = Exponent.t
@@ -29,11 +29,14 @@ and exponent = Exponent.t
 module Interpolation_sigil = Token.Sigil
 
 module rec Stylesheet : sig
-  type t = Rule.t list with_loc [@@deriving sexp_of, equal]
+  type t = Rule.t list with_loc [@@deriving sexp_of, equal ~localize]
 end = struct
   type t = Rule.t list with_loc
 
-  let equal (a, _) (b, _) = List.equal Rule.equal a b
+  let%template[@mode m = (global, local)] equal (a, _) (b, _) =
+    (List.equal [@mode m]) (Rule.equal [@mode m]) a b
+  ;;
+
   let sexp_of_t t = [%sexp (t : Rule.t list with_loc)]
 end
 
@@ -43,14 +46,14 @@ and Rule : sig
     | At_rule of At_rule.t
     | Style_rule of Style_rule.t
     | Comment of comment
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type t =
     | Qualified_rule of Qualified_rule.t
     | At_rule of At_rule.t
     | Style_rule of Style_rule.t
     | Comment of comment
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Declaration_list : sig
@@ -60,10 +63,10 @@ and Declaration_list : sig
       | Declaration of Declaration.t with_loc
       | Qualified_rule of Qualified_rule.t with_loc
       | Comment of comment
-    [@@deriving sexp_of, equal]
+    [@@deriving sexp_of, equal ~localize]
   end
 
-  type t = Element.t list with_loc [@@deriving sexp_of, equal]
+  type t = Element.t list with_loc [@@deriving sexp_of, equal ~localize]
 end = struct
   module Element = struct
     type t =
@@ -71,17 +74,17 @@ end = struct
       | Declaration of Declaration.t with_loc
       | Qualified_rule of Qualified_rule.t with_loc
       | Comment of comment
-    [@@deriving sexp_of, equal]
+    [@@deriving sexp_of, equal ~localize]
   end
 
-  type t = Element.t list with_loc [@@deriving sexp_of, equal]
+  type t = Element.t list with_loc [@@deriving sexp_of, equal ~localize]
 end
 
 and At_rule : sig
   type block_type =
     | Declaration_list of Declaration_list.t
     | Style_block of Style_block.t
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 
   type t =
     { name : string
@@ -89,12 +92,12 @@ and At_rule : sig
     ; block : block_type option
     ; loc : Location.t
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type block_type =
     | Declaration_list of Declaration_list.t
     | Style_block of Style_block.t
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 
   and t =
     { name : string
@@ -102,7 +105,7 @@ end = struct
     ; block : block_type option
     ; loc : (Location.t[@equal.ignore])
     }
-  [@@deriving equal]
+  [@@deriving equal ~localize]
 
   let sexp_of_t { name; prelude; block; loc = _ } =
     [%sexp
@@ -119,14 +122,14 @@ and Qualified_rule : sig
     ; block : Declaration_list.t
     ; loc : Location.t
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type t =
     { prelude : Component_value.t with_loc list with_loc
     ; block : Declaration_list.t
     ; loc : (Location.t[@equal.ignore])
     }
-  [@@deriving equal]
+  [@@deriving equal ~localize]
 
   let sexp_of_t { prelude; block; loc = _ } =
     [%sexp
@@ -140,14 +143,14 @@ and Style_rule : sig
     ; block : Style_block.t
     ; loc : Location.t
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type t =
     { selectors : Selector_list.t
     ; block : Style_block.t
     ; loc : (Location.t[@equal.ignore])
     }
-  [@@deriving equal]
+  [@@deriving equal ~localize]
 
   let sexp_of_t { selectors; block; loc = _ } =
     [%sexp { selectors : Selector_list.t; block : Style_block.t }]
@@ -159,13 +162,13 @@ and Simple_block : sig
     | Brace of Component_value.t with_loc list with_loc
     | Bracket of Component_value.t with_loc list with_loc
     | Paren of Component_value.t with_loc list with_loc
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type t =
     | Brace of Component_value.t with_loc list with_loc
     | Bracket of Component_value.t with_loc list with_loc
     | Paren of Component_value.t with_loc list with_loc
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Component_value : sig
@@ -197,7 +200,7 @@ and Component_value : sig
     | Right_brace
     | Right_paren
     | Right_bracket
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type t =
     | Paren_block of t with_loc list
@@ -230,7 +233,7 @@ end = struct
     | Right_brace
     | Right_paren
     | Right_bracket
-  [@@deriving equal]
+  [@@deriving equal ~localize]
 
   let sexp_of_t = function
     | Paren_block t_list -> [%sexp Paren_block (t_list : Component_value.t with_loc list)]
@@ -272,14 +275,14 @@ and Declaration : sig
     ; value : Component_value.t with_loc list with_loc
     ; important : bool with_comments
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type t =
     { name : string with_loc with_comments
     ; value : Component_value.t with_loc list with_loc
     ; important : bool with_comments
     }
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Style_block : sig
@@ -288,20 +291,20 @@ and Style_block : sig
       | Rule of Rule.t with_loc
       | Declaration of Declaration.t with_loc
       | Comment of comment
-    [@@deriving sexp_of, equal]
+    [@@deriving sexp_of, equal ~localize]
   end
 
-  type t = Block_element.t list with_loc [@@deriving sexp_of, equal]
+  type t = Block_element.t list with_loc [@@deriving sexp_of, equal ~localize]
 end = struct
   module Block_element = struct
     type t =
       | Rule of Rule.t with_loc
       | Declaration of Declaration.t with_loc
       | Comment of comment
-    [@@deriving sexp_of, equal]
+    [@@deriving sexp_of, equal ~localize]
   end
 
-  type t = Block_element.t list with_loc [@@deriving sexp_of, equal]
+  type t = Block_element.t list with_loc [@@deriving sexp_of, equal ~localize]
 end
 
 and Selector : sig
@@ -313,7 +316,7 @@ and Selector : sig
     | Pseudoelement of Pseudoclass_element_selector.t
     | Type of (string * string option)
     | Ampersand
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type t =
     | Id of (string * Hash_flag.t)
@@ -323,7 +326,7 @@ end = struct
     | Pseudoelement of Pseudoclass_element_selector.t
     | Type of (string * string option)
     | Ampersand
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Pseudoclass_element_selector : sig
@@ -331,13 +334,13 @@ and Pseudoclass_element_selector : sig
     | Ident of string
     | Function of (string with_loc * Component_value.t with_loc list)
     | Function_with_selectors of (string with_loc with_comments * Selector_list.t)
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type t =
     | Ident of string
     | Function of (string with_loc * Component_value.t with_loc list)
     | Function_with_selectors of (string with_loc with_comments * Selector_list.t)
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 end
 
 and Combinator : sig
@@ -347,7 +350,7 @@ and Combinator : sig
     | Subsequent_sibling
     | Next_sibling
     | Column
-  [@@deriving sexp_of, compare, equal]
+  [@@deriving sexp_of, compare ~localize, equal ~localize]
 end = struct
   type t =
     | Descendant
@@ -355,29 +358,30 @@ end = struct
     | Subsequent_sibling
     | Next_sibling
     | Column
-  [@@deriving sexp_of, compare, equal]
+  [@@deriving sexp_of, compare ~localize, equal ~localize]
 end
 
 and Compound_selector : sig
-  type t = Selector.t with_loc with_comments list [@@deriving sexp_of, equal]
+  type t = Selector.t with_loc with_comments list [@@deriving sexp_of, equal ~localize]
 end = struct
-  type t = Selector.t with_loc with_comments list [@@deriving sexp_of, equal]
+  type t = Selector.t with_loc with_comments list [@@deriving sexp_of, equal ~localize]
 end
 
 and Complex_selector : sig
   type selector_or_combinator =
     | Selector of Compound_selector.t with_loc
     | Combinator of Combinator.t with_loc
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 
-  type t = selector_or_combinator with_comments list with_loc [@@deriving sexp_of, equal]
+  type t = selector_or_combinator with_comments list with_loc
+  [@@deriving sexp_of, equal ~localize]
 end = struct
   type selector_or_combinator =
     | Selector of Compound_selector.t with_loc
     | Combinator of Combinator.t with_loc
-  [@@deriving sexp_of, equal]
+  [@@deriving sexp_of, equal ~localize]
 
-  and t = selector_or_combinator with_comments list with_loc [@@deriving equal]
+  and t = selector_or_combinator with_comments list with_loc [@@deriving equal ~localize]
 
   let sexp_of_t (t, _) =
     [%sexp Complex_selector (t : selector_or_combinator with_comments list)]
@@ -385,13 +389,14 @@ end = struct
 end
 
 and Selector_list : sig
-  type t = Complex_selector.t with_comments list with_loc [@@deriving sexp_of, equal]
+  type t = Complex_selector.t with_comments list with_loc
+  [@@deriving sexp_of, equal ~localize]
 end = struct
-  type t = Complex_selector.t with_comments list with_loc [@@deriving equal]
+  type t = Complex_selector.t with_comments list with_loc [@@deriving equal ~localize]
 
   let sexp_of_t (t, _) = [%sexp Selector_list (t : Complex_selector.t with_comments list)]
 end
 
 module For_apply_style = struct
-  type t = Component_value.t with_loc list with_loc [@@deriving sexp_of, equal]
+  type t = Component_value.t with_loc list with_loc [@@deriving sexp_of, equal ~localize]
 end

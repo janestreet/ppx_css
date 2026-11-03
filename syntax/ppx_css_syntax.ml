@@ -6,14 +6,12 @@ type t =
   { dont_hash : String.Set.t
   ; css_string : String_constant.t
   ; dont_hash_prefixes : string list
-  ; lazy_loading_optimization : Preprocess_arguments.lazy_loading_optimization
   }
 
 module Serializable_options = struct
   type t =
     { dont_hash : string list [@sexp.list]
     ; dont_hash_prefixes : string list [@sexp.list]
-    ; lazy_loading_optimization : bool option [@sexp.option]
     }
   [@@sexp.allow_extra_fields] [@@deriving sexp]
 
@@ -38,40 +36,16 @@ module Serializable_options = struct
     test
       {|((rewrite ()) (dont_hash (1
     2 3)))|};
-    [%expect {| ((dont_hash (1 2 3))) |}];
-    test
-      {|((lazy_loading_optimization true) (dont_hash (1
-    2 3)))|};
-    [%expect {| ((dont_hash (1 2 3)) (lazy_loading_optimization true)) |}];
-    test
-      {|((lazy_loading_optimization false) (dont_hash (1
-    2 3)))|};
-    [%expect {| ((dont_hash (1 2 3)) (lazy_loading_optimization false)) |}]
+    [%expect {| ((dont_hash (1 2 3))) |}]
   ;;
 
-  let to_stylesheet_options
-    { dont_hash; dont_hash_prefixes; lazy_loading_optimization }
-    ~css_string
-    =
-    let lazy_loading_optimization =
-      match lazy_loading_optimization with
-      | Some true -> Preprocess_arguments.Lazy_graph
-      | None | Some false -> Preprocess_arguments.Eager
-    in
-    { dont_hash = String.Set.of_list dont_hash
-    ; css_string
-    ; dont_hash_prefixes
-    ; lazy_loading_optimization
-    }
+  let to_stylesheet_options { dont_hash; dont_hash_prefixes } ~css_string =
+    { dont_hash = String.Set.of_list dont_hash; css_string; dont_hash_prefixes }
   ;;
 end
 
 let empty_stylesheet ~css_string =
-  { dont_hash = String.Set.empty
-  ; css_string
-  ; dont_hash_prefixes = []
-  ; lazy_loading_optimization = Preprocess_arguments.Eager
-  }
+  { dont_hash = String.Set.empty; css_string; dont_hash_prefixes = [] }
 ;;
 
 (* Parses the AST of a list of expressions into an actual [expression list]. *)
@@ -288,8 +262,6 @@ let add_identifiers_from_jbuild_parameters ~loc (options : t) =
   let open (val Ast_builder.make loc) in
   let { Preprocess_arguments.dont_hash = jbuild_dont_hash
       ; dont_hash_prefixes = jbuild_dont_hash_prefixes
-      ; lazy_loading_optimization
-      ; _
       }
     =
     Preprocess_arguments.get ()
@@ -298,11 +270,7 @@ let add_identifiers_from_jbuild_parameters ~loc (options : t) =
     options.dont_hash_prefixes @ Set.to_list jbuild_dont_hash_prefixes
   in
   let dont_hash = Set.union options.dont_hash jbuild_dont_hash in
-  { dont_hash
-  ; dont_hash_prefixes
-  ; css_string = options.css_string
-  ; lazy_loading_optimization
-  }
+  { dont_hash; dont_hash_prefixes; css_string = options.css_string }
 ;;
 
 let parse_stylesheet_exn (expression : expression) =
@@ -315,13 +283,7 @@ let parse_stylesheet_exn (expression : expression) =
     in
     add_identifiers_from_jbuild_parameters
       ~loc
-      { css_string
-      ; dont_hash
-      ; dont_hash_prefixes
-        (* Lazy loading optimization is ignored here as the value is pulled from the
-           jbuild and not the individual calls to ppx_css *)
-      ; lazy_loading_optimization = Preprocess_arguments.Eager
-      }
+      { css_string; dont_hash; dont_hash_prefixes }
   | _ -> raise_misparse_with_syntax_instructions ~extra_message:"" ~loc
 ;;
 
@@ -353,13 +315,7 @@ let parse_inline_expression_exn (expression : expression) =
   in
   add_identifiers_from_jbuild_parameters
     ~loc
-    { css_string
-    ; dont_hash
-    ; dont_hash_prefixes
-      (* Lazy loading optimization is ignored here as the value is pulled from the jbuild
-         and not the individual calls to ppx_css *)
-    ; lazy_loading_optimization = Preprocess_arguments.Eager
-    }
+    { css_string; dont_hash; dont_hash_prefixes }
 ;;
 
 module Preprocess_arguments = Preprocess_arguments

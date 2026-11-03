@@ -5,7 +5,6 @@ open Ppxlib
    functions were altered incorrectly. *)
 
 let loc = Test_util.loc_with_mock_name
-let () = Ppx_css_syntax.Preprocess_arguments.set_lazy_loading_optimization (Some true)
 
 let%expect_test "Selectors inside selector functions were incorrectly transformed." =
   Test_util.test_struct [%expr stylesheet {|:has(.a .b) {}|}];
@@ -29,18 +28,8 @@ let%expect_test "Selectors inside selector functions were incorrectly transforme
         module For_referencing =
           struct let a = {|a_hash_2bb500d951|}
                  let b = {|b_hash_2bb500d951|} end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__001___2bb500d951__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_2bb500d951|}))
-        let b =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__001___2bb500d951__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|b_hash_2bb500d951|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_2bb500d951|}
+        let b = Virtual_dom.Vdom.Attr.class_ {|b_hash_2bb500d951|}
       end
     include Default
     let default : t = (module Default)
@@ -50,9 +39,9 @@ let%expect_test "Selectors inside selector functions were incorrectly transforme
     let sheet_x__001___2bb500d951__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__001___2bb500d951__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__001___2bb500d951__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__001___2bb500d951__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -80,18 +69,8 @@ let%expect_test "Selectors inside selector functions were incorrectly transforme
         module For_referencing =
           struct let a = {|a_hash_3d435d56f0|}
                  let b = {|b_hash_3d435d56f0|} end
-        let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__002___3d435d56f0__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|a_hash_3d435d56f0|}))
-        let b =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__002___3d435d56f0__group_0;
-                Virtual_dom.Vdom.Attr.class_ {|b_hash_3d435d56f0|}))
+        let a = Virtual_dom.Vdom.Attr.class_ {|a_hash_3d435d56f0|}
+        let b = Virtual_dom.Vdom.Attr.class_ {|b_hash_3d435d56f0|}
       end
     include Default
     let default : t = (module Default)
@@ -101,9 +80,9 @@ let%expect_test "Selectors inside selector functions were incorrectly transforme
     let sheet_x__002___3d435d56f0__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__002___3d435d56f0__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__002___3d435d56f0__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__002___3d435d56f0__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
@@ -126,12 +105,7 @@ let%expect_test "Selectors inside of styled components - seem fine" =
         include
           struct
             let foo__inline_class =
-              Virtual_dom.Vdom.Attr.lazy_
-                (lazy
-                   (Inline_css.Ppx_css_runtime.force
-                      Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__003___c9092a589a__group_0;
-                    Virtual_dom.Vdom.Attr.class_
-                      {|foo__inline_class_hash_c9092a589a|}))
+              Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_c9092a589a|}
           end
       end in Ppx_css_anonymous_style__004_.foo__inline_class
     Hoisted context:
@@ -139,9 +113,9 @@ let%expect_test "Selectors inside of styled components - seem fine" =
     let sheet_x__003___c9092a589a__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__003___c9092a589a__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__003___c9092a589a__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__003___c9092a589a__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 

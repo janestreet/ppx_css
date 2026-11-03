@@ -43,7 +43,11 @@ let rollback = Sedlexing.rollback
 let start = Sedlexing.start
 let next = Sedlexing.next
 let backtrack = Sedlexing.backtrack
-let lexing_positions = Sedlexing.lexing_positions
+
+let lexing_positions =
+  (* OCaml positions are all byte offsets and not codepoint offsets *)
+  Sedlexing.lexing_bytes_positions
+;;
 
 let utf8 ?(start = 0) ?(end_ = 0) lexbuf =
   let len = Sedlexing.lexeme_length lexbuf - start - end_ in
