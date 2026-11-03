@@ -5,31 +5,15 @@
   (pps ppx_css -dont-hash=class1 -dont-hash-prefixes=--)))
 
 (rule
- (targets ppx_css_test_preprocess_arguments.pp-output)
+ (targets ppx_css_test_preprocess_arguments.pp-output other_module.pp-output
+   other_module.ml other_module.mli)
+ (deps ppx_css_test_preprocess_arguments.ml.pp other_module.ml.pp
+   ppx_css_test_preprocess_arguments.ml ppx_css_test_preprocess_arguments.mli)
  (alias default)
- (deps
-  (:first_dep ppx_css_test_preprocess_arguments.ml.pp))
  (action
-  (bash "cp %{first_dep} %{targets}")))
-
-(rule
- (targets other_module.ml)
- (deps
-  (:first_dep ppx_css_test_preprocess_arguments.ml))
- (action
-  (bash "cp %{first_dep} %{targets}")))
-
-(rule
- (targets other_module.mli)
- (deps
-  (:first_dep ppx_css_test_preprocess_arguments.mli))
- (action
-  (bash "cp %{first_dep} %{targets}")))
-
-(rule
- (targets other_module.pp-output)
- (alias default)
- (deps
-  (:first_dep other_module.ml.pp))
- (action
-  (bash "cp %{first_dep} %{targets}")))
+  (progn
+   (copy ppx_css_test_preprocess_arguments.ml.pp
+     ppx_css_test_preprocess_arguments.pp-output)
+   (copy other_module.ml.pp other_module.pp-output)
+   (copy ppx_css_test_preprocess_arguments.ml other_module.ml)
+   (copy ppx_css_test_preprocess_arguments.mli other_module.mli))))

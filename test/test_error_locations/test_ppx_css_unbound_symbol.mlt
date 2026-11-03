@@ -7,7 +7,7 @@ open Virtual_dom;;
 let x : Virtual_dom.Vdom.Attr.t =
   [%css
     {|
-  width: %{Capybara.to_float "hi"};
+  width: #{Capybara.to_float "hi"};
 |}]
 ;;
 

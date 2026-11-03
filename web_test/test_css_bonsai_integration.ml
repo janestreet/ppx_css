@@ -45,7 +45,7 @@ module%test [@name "inline css"] _ = struct
 
   let%expect_test "single variable interpolation" =
     let color = "tomato" in
-    test [%css {|background-color: %{color};|}];
+    test [%css {|background-color: #{color};|}];
     [%expect
       {|
       <div class="test_css_bonsai_integration__inline_class_hash_replaced_in_test"
@@ -55,7 +55,7 @@ module%test [@name "inline css"] _ = struct
 
   let%expect_test "single variable with module interpolation" =
     let color = `Hex "#ff0000" in
-    test [%css {|background-color: %{color#Css_gen.Color};|}];
+    test [%css {|background-color: #{color#Css_gen.Color};|}];
     [%expect
       {|
       <div class="test_css_bonsai_integration__inline_class_hash_replaced_in_test"
@@ -68,7 +68,7 @@ module%test [@name "inline css"] _ = struct
     test
       [%css
         {|
-          background-color: %{color#Css_gen.Color};
+          background-color: #{color#Css_gen.Color};
           background-color: var(--background-color1);
         |}];
     [%expect
@@ -86,12 +86,12 @@ module%test [@name "inline css"] _ = struct
     test
       [%css
         {|
-          background-color: %{color "first"#Css_gen.Color};
-          background-color: %{color "second"#Css_gen.Color};
-          background-color: %{color "third"#Css_gen.Color};
-          background-color: %{color "fourth"#Css_gen.Color};
-          background-color: %{color "fifth"#Css_gen.Color};
-          background-color: %{color "sixth"#Css_gen.Color};
+          background-color: #{color "first"#Css_gen.Color};
+          background-color: #{color "second"#Css_gen.Color};
+          background-color: #{color "third"#Css_gen.Color};
+          background-color: #{color "fourth"#Css_gen.Color};
+          background-color: #{color "fifth"#Css_gen.Color};
+          background-color: #{color "sixth"#Css_gen.Color};
         |}];
     (* side effects occur in the order that they pop-up on-screen. *)
     [%expect
@@ -125,7 +125,7 @@ module%test [@name "interpolated stylesheet css"] _ = struct
       stylesheet
         {|
           .foo {
-            background-color: %{color};
+            background-color: #{color};
           }
         |}]
     in
@@ -145,11 +145,11 @@ module%test [@name "interpolated stylesheet css"] _ = struct
       stylesheet
         {|
           .foo {
-            background-color: %{color};
+            background-color: #{color};
           }
 
           .foo.bar.baz {
-            background-color: %{color2};
+            background-color: #{color2};
           }
         |}]
     in
@@ -170,12 +170,12 @@ module%test [@name "interpolated stylesheet css"] _ = struct
       stylesheet
         {|
           .foo {
-            background-color: %{color#Css_gen.Color};
+            background-color: #{color#Css_gen.Color};
           }
 
           .foo.bar.baz {
-            background-color: %{color2#Css_gen.Color};
-            width: %{width#Css_gen.Length};
+            background-color: #{color2#Css_gen.Color};
+            width: #{width#Css_gen.Length};
           }
         |}]
     in
@@ -194,7 +194,7 @@ module%test [@name "interpolated stylesheet css"] _ = struct
       stylesheet
         {|
           .foo {
-            background-color: %{color#Css_gen.Color};
+            background-color: #{color#Css_gen.Color};
           }
 
           .foo.bar.baz {
@@ -220,14 +220,14 @@ module%test [@name "interpolated stylesheet css"] _ = struct
       stylesheet
         {|
           .foo {
-            background-color: %{color "first"#Css_gen.Color};
+            background-color: #{color "first"#Css_gen.Color};
           }
 
           .foo.bar.baz {
-            background-color: %{color "second"#Css_gen.Color};
-            background-color: %{color "third"#Css_gen.Color};
+            background-color: #{color "second"#Css_gen.Color};
+            background-color: #{color "third"#Css_gen.Color};
             background-color: var(--color);
-            background-color: %{color "fourth"#Css_gen.Color};
+            background-color: #{color "fourth"#Css_gen.Color};
           }
         |}]
     in

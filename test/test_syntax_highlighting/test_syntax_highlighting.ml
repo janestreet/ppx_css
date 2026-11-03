@@ -47,8 +47,9 @@ let styled_component_syntax : Virtual_dom.Vdom.Attr.t list =
         .foo {
           background-color: tomato;
           flex: flex-end;
-          content: %{message};
-          content: %{message#Foo};
+          content: #{message};
+          content: #{message#Foo};
+          content: #{message};
         }
 
         flex: flex-end;
@@ -77,7 +78,7 @@ let styled_component_syntax : Virtual_dom.Vdom.Attr.t list =
         & {
           background-color: tomato;
           flex: flex-end;
-          content: %{message#Foo};
+          content: #{message#Foo};
         }
       |}]
   ; {%css|
@@ -85,7 +86,7 @@ let styled_component_syntax : Virtual_dom.Vdom.Attr.t list =
         background-color: tomato;
         flex: flex-end;
       }
-      content: %{message#Foo};
+      content: #{message#Foo};
     |}
   ]
 ;;
@@ -99,8 +100,8 @@ let make_icon ~primary_color ~background_color =
         .icon-wrapper {
           border-radius: 50%;
           padding: 6px;
-          border: 1px solid %{primary_color#Css_gen.Color};
-          background-color: %{background_color#Css_gen.Color};
+          border: 1px solid #{primary_color#Css_gen.Color};
+          background-color: #{background_color#Css_gen.Color};
           width: 2.5rem;
           height: 2.5rem;
           display: flex;
@@ -123,7 +124,7 @@ module Style =
         background-color: none;
         position: absolute;
         top: 2px;
-        right: %{`Px 1#Css_gen.Length};
+        right: #{`Px 1#Css_gen.Length};
         /* i am a comment */
         width: 20px;
         height: 20px;
@@ -135,7 +136,7 @@ module Style =
 let interpolated_ocaml =
   [%css
     {|
-      background-color: %{
+      background-color: #{
         match `Red, `Green with
         | `Red, `Green -> Int.to_string 100
       };

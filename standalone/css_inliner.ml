@@ -43,7 +43,7 @@ let standalone ~serializable_options ~src =
       ~css_string:{ css_string; string_loc = start_loc; delimiter = None }
       serializable_options
   in
-  let name = Filename.chop_extension src in
+  let name = Filename.chop_extension (Filename.basename src) in
   let generated_name = name ^ "__generated" in
   let out_ml = File_path.of_string (generated_name ^ ".ml") in
   let out_mli = File_path.of_string (generated_name ^ ".mli") in
@@ -55,7 +55,6 @@ let standalone ~serializable_options ~src =
       ~css_string:options.css_string.css_string
       ~dont_hash_prefixes:options.dont_hash_prefixes
       ~stylesheet_location:start_loc
-      ~lazy_loading_optimization:options.lazy_loading_optimization
       ~disable_hashing:false
   in
   let mli_file = For_css_inliner.gen_sig ~stylesheet_location:start_loc css_string in

@@ -2,7 +2,6 @@ open! Core
 open! Ppxlib
 open Css_parser
 module Preprocess_arguments = Ppx_css_syntax.Preprocess_arguments
-module Group_type = Traverse_css.Graph.Group_type
 module Rule_id = Rule_id
 module Stable_stylesheet = Stable_stylesheet
 module Css_identifier = Css_identifier
@@ -37,15 +36,6 @@ let () =
       "{string} Disable hashing behavior for an identifier. Syntax: \
        '-dont-hash=table-header'"
     (String (fun s -> Preprocess_arguments.add_dont_hash_prefixes s))
-;;
-
-let () =
-  Driver.add_arg
-    "-lazy-loading-optimization"
-    ~doc:
-      "{boolean} turns on the lazy loading optimization. Currently experimental, please \
-       audit your application's CSS if you turn this on "
-    (Bool (fun v -> Preprocess_arguments.set_lazy_loading_optimization (Some v)))
 ;;
 
 let () = ()
@@ -398,16 +388,12 @@ let stylesheet_to_rule_strings (sheet, loc) =
 (* Creates the struct that contains the side effects required to create the
    [CSSStylesheet]s as well as update them.
 
-   Also creates functions necessary for accessing the lazy functions created within the
-   hoisted module and forcing them
-
    [assert_post_conditions] makes sure that all expressions and patterns that were
    generated in the hoisting module were called symmetrically, meaning that each variable
    created was referenced at least once in an expression.
 *)
 type hoisted_module_struct_result =
   { struct_to_hoist : structure
-  ; maybe_generate_lazy_expr : original_expr:expression -> Css_identifier.t -> expression
   ; assert_post_conditions : unit -> unit
   ; css_string_for_testing : (string * Location.t) Lazy.t
   }
@@ -419,11 +405,8 @@ let create_sheet_hash hash =
 
 let generate_struct_to_hoist
   ~(sheet_name : Rule_id.t Identifier_helper.t)
-  ~group_lazy_fn_name
   ~(css_strings : string Rule_id.Map.t)
   ~loc
-  ~(group_to_rule_indices :
-      (Rule_id.t, Rule_id.comparator_witness) Nonempty_set.t Group_type.Map.t)
   =
   let open (val Ast_builder.make loc) in
   let create_sheet_items =
@@ -437,123 +420,49 @@ let generate_struct_to_hoist
           sheet
         ;;])
   in
-  let create_update_sheet_item index =
-    let css_string = Map.find_exn css_strings index in
-    let css_string = pexp_constant (Pconst_string (css_string, loc, Some "")) in
-    [%expr
-      Inline_css.Private.update_stylesheet
-        [%e Identifier_helper.expression sheet_name ~index]
-        [%e css_string]]
+  let update_functions =
+    Map.fold_right css_strings ~init:[] ~f:(fun ~key:rule_id ~data:css_string acc ->
+      let css_string = pexp_constant (Pconst_string (css_string, loc, Some "")) in
+      [%stri
+        let () =
+          Inline_css.Private.update_stylesheet'
+            [%e Identifier_helper.expression sheet_name ~index:rule_id]
+            (Inline_css.Ppx_css_runtime.string [%e css_string])
+        ;;]
+      :: acc)
   in
-  let create_group_update_expression (indices : Rule_id.t Nonempty_list.t) =
-    let (first :: tl) = indices in
-    let first_expr = create_update_sheet_item first in
-    List.fold tl ~init:first_expr ~f:(fun acc index ->
-      let update_expr = create_update_sheet_item index in
-      pexp_sequence acc update_expr)
-  in
-  let update_functions_for_groups =
-    Map.fold_right
-      group_to_rule_indices
-      ~init:[]
-      ~f:(fun ~key:group_index ~data:rule_indices acc ->
-        let rule_indices = Nonempty_set.to_nonempty_list rule_indices in
-        match group_index, rule_indices with
-        | Group_type.Autoforced, rule_indices ->
-          let group_update_expression = create_group_update_expression rule_indices in
-          (* Autoforced group does not generate a function and instead just runs the
-             updates *)
-          [%stri let () = [%e group_update_expression]] :: acc
-        (* Do not check if the [rule_indices] are empty, [create_group_update_expression]
-           will do that
-        *)
-        | Group _, rule_indices ->
-          let group_update_expression = create_group_update_expression rule_indices in
-          [%stri
-            let [%p Identifier_helper.pattern group_lazy_fn_name ~index:group_index] =
-              lazy [%e group_update_expression]
-            ;;]
-          :: acc)
-  in
-  List.concat [ Map.data create_sheet_items; update_functions_for_groups ]
+  List.concat [ Map.data create_sheet_items; update_functions ]
 ;;
 
 let create_hoisted_module_struct
   ~(stylesheet :
       Rule.t Traverse_css.Original_and_post_processed.t Rule_id.Map.t * location)
   ~hash
-  ~lazy_loading_optimization
-  ~should_hash_identifier
   ~loc
   ~expansion_kind:(_ : Expansion_kind.t)
   =
   let open (val Ast_builder.make loc) in
-  let original_stylesheet =
-    Tuple2.map_fst stylesheet ~f:(fun rules ->
-      Map.map rules ~f:(fun { original; post_processed = _ } -> original))
-  in
   let hashed_stylesheet =
     Tuple2.map_fst stylesheet ~f:(fun rules ->
       Map.map rules ~f:(fun { original = _; post_processed } -> post_processed))
   in
   let sheet_hash = create_sheet_hash hash in
-  let { Traverse_css.Graph.group_to_rule_indices; get_group_for_identifier; _ } =
-    Traverse_css.Graph.map_stylesheet_for_graph
-      ~lazy_loading_optimization
-      ~should_hash_identifier
-      original_stylesheet
-  and css_strings = stylesheet_to_rule_strings hashed_stylesheet
+  let css_strings = stylesheet_to_rule_strings hashed_stylesheet
   and sheet_name =
     Identifier_helper.create
       ~prefix:"sheet"
       ~to_string:Rule_id.to_string
       ~hash:sheet_hash
       ~loc
-  and group_lazy_fn_name =
-    Identifier_helper.create
-      ~to_string:Group_type.to_string
-      ~prefix:"update_sheet_lazy_fn"
-      ~hash:sheet_hash
-      ~loc
   in
   let assert_post_conditions () =
-    Identifier_helper.assert_expression_and_pattern_symmetry sheet_name;
-    Identifier_helper.assert_expression_and_pattern_symmetry group_lazy_fn_name
+    Identifier_helper.assert_expression_and_pattern_symmetry sheet_name
   in
   let css_string_for_testing =
     lazy (Map.data css_strings |> String.concat_lines, snd stylesheet)
   in
-  let struct_to_hoist =
-    generate_struct_to_hoist
-      ~sheet_name
-      ~group_lazy_fn_name
-      ~css_strings
-      ~loc
-      ~group_to_rule_indices
-  in
-  let maybe_generate_lazy_expr ~original_expr identifier =
-    let hoister_accessor_exp attribute_name =
-      pexp_ident
-        (Located.mk (Ldot (Lident "Ppx_css_hoister_do_not_collide", attribute_name)))
-    in
-    match get_group_for_identifier identifier with
-    | Group_type.Autoforced -> original_expr
-    | Group_type.Group _ as group_identifier ->
-      let fn_name_exp =
-        hoister_accessor_exp
-          (Identifier_helper.string group_lazy_fn_name ~index:group_identifier Expression)
-      in
-      [%expr
-        Virtual_dom.Vdom.Attr.lazy_
-          (lazy
-            (Inline_css.Ppx_css_runtime.force [%e fn_name_exp];
-             [%e original_expr]))]
-  in
-  { struct_to_hoist
-  ; maybe_generate_lazy_expr
-  ; assert_post_conditions
-  ; css_string_for_testing
-  }
+  let struct_to_hoist = generate_struct_to_hoist ~sheet_name ~css_strings ~loc in
+  { struct_to_hoist; assert_post_conditions; css_string_for_testing }
 ;;
 
 (* Creates the module struct that - given "var1" and "var2" as variables, and
@@ -587,7 +496,6 @@ let create_default_module_struct
   ~(expansion_kind : Expansion_kind.t)
   ~(anonymous_variables : Anonymous_variable.Collection.t)
   ~inferred_do_not_hash
-  ~maybe_generate_lazy_expr
   : module_expr
   =
   let open (val Ast_builder.make loc) in
@@ -737,7 +645,7 @@ let create_default_module_struct
           | _ -> false)
       in
       match `Class class_identifier, `Id id_identifier with
-      | `Class (Some class_identifier), `Id (Some id_identifier) ->
+      | `Class (Some _), `Id (Some _) ->
         let id_string = ocaml_identifier ^ "_id" in
         let class_string = ocaml_identifier ^ "_class" in
         let id_pattern = ppat_var (Located.mk id_string) in
@@ -747,41 +655,22 @@ let create_default_module_struct
           [ [%stri let [%p original_pattern] = Virtual_dom.Vdom.Attr.empty]
           ; [%stri
               let [%p class_pattern] =
-                [%e
-                  maybe_generate_lazy_expr
-                    ~original_expr:
-                      (maybe_set_anon_variables
-                         [%expr Virtual_dom.Vdom.Attr.class_ [%e e]])
-                    class_identifier]
+                [%e maybe_set_anon_variables [%expr Virtual_dom.Vdom.Attr.class_ [%e e]]]
               ;;]
-          ; [%stri
-              let [%p id_pattern] =
-                [%e
-                  maybe_generate_lazy_expr
-                    ~original_expr:[%expr Virtual_dom.Vdom.Attr.id [%e e]]
-                    id_identifier]
-              ;;]
+          ; [%stri let [%p id_pattern] = [%e [%expr Virtual_dom.Vdom.Attr.id [%e e]]]]
           ]
         in
         attr_struct
-      | `Class (Some class_identifier), _ ->
+      | `Class (Some _), _ ->
         [ [%stri
             let [%p ppat_var (Located.mk ocaml_identifier)] =
-              [%e
-                maybe_generate_lazy_expr
-                  ~original_expr:
-                    (maybe_set_anon_variables [%expr Virtual_dom.Vdom.Attr.class_ [%e e]])
-                  class_identifier]
+              [%e maybe_set_anon_variables [%expr Virtual_dom.Vdom.Attr.class_ [%e e]]]
             ;;]
         ]
-      | _, `Id (Some id_identifier) ->
+      | _, `Id (Some _) ->
         [ [%stri
             let [%p ppat_var (Located.mk ocaml_identifier)] =
-              [%e
-                maybe_generate_lazy_expr
-                  ~original_expr:
-                    (maybe_set_anon_variables [%expr Virtual_dom.Vdom.Attr.id [%e e]])
-                  id_identifier]
+              [%e maybe_set_anon_variables [%expr Virtual_dom.Vdom.Attr.id [%e e]]]
             ;;]
         ]
       | `Class None, `Id None -> [])
@@ -845,7 +734,6 @@ let create_should_hash_identifier ~dont_hash ~dont_hash_prefixes ~always_hash =
 let generate_struct_from_css_string_and_options
   ~loc
   ~pos_for_hashing
-  ~lazy_loading_optimization
   ~dont_hash
   ~original_css_string
   ~css_string
@@ -861,15 +749,10 @@ let generate_struct_from_css_string_and_options
   let open (val Ast_builder.make loc) in
   let stable_stylesheet =
     let stylesheet =
-      let stylesheet =
-        Css_parser.parse_stylesheet
-          ~parsing_config:Css_parser.Parsing_config.raise_on_recoverable_errors
-          ~pos:stylesheet_location.loc_start
-          css_string
-      in
-      match lazy_loading_optimization with
-      | Preprocess_arguments.Lazy_graph -> Traverse_css.split_layers stylesheet
-      | Default | Eager -> stylesheet
+      Css_parser.parse_stylesheet
+        ~parsing_config:Css_parser.Parsing_config.raise_on_recoverable_errors
+        ~pos:stylesheet_location.loc_start
+        css_string
     in
     Tuple2.map_fst stylesheet ~f:Rule_id.identify_stylesheet
   in
@@ -885,6 +768,7 @@ let generate_struct_from_css_string_and_options
       ~unused_dont_hash_prefixes:(String.Set.of_list dont_hash_prefixes)
       ~unused_allow_set:inferred_do_not_hash
       ~should_hash_identifier
+      ~disable_hashing
       stable_stylesheet
   in
   let { Traverse_css.Transform.stylesheet; identifier_mapping; hash } =
@@ -895,19 +779,8 @@ let generate_struct_from_css_string_and_options
       ~disable_hashing
       stable_stylesheet
   in
-  let { struct_to_hoist
-      ; maybe_generate_lazy_expr
-      ; assert_post_conditions
-      ; css_string_for_testing
-      }
-    =
-    create_hoisted_module_struct
-      ~lazy_loading_optimization
-      ~loc
-      ~hash
-      ~should_hash_identifier
-      ~expansion_kind
-      ~stylesheet
+  let { struct_to_hoist; assert_post_conditions; css_string_for_testing } =
+    create_hoisted_module_struct ~loc ~hash ~expansion_kind ~stylesheet
   in
   let identifiers_set = Hashtbl.keys identifier_mapping |> Css_identifier.Set.of_list in
   validate_no_collisions_after_warnings_and_rewrites ~loc ~identifiers:identifiers_set;
@@ -927,7 +800,6 @@ let generate_struct_from_css_string_and_options
       ~expansion_kind
       ~anonymous_variables
       ~inferred_do_not_hash
-      ~maybe_generate_lazy_expr
   in
   assert_post_conditions ();
   let structure =
@@ -959,12 +831,7 @@ let generate_struct ~loc ~disable_hashing (expr : expression) =
   let pos_for_hashing = loc.loc_start in
   let loc = { loc with loc_ghost = true } in
   let expr = loc_ghoster#expression expr in
-  let { Ppx_css_syntax.dont_hash
-      ; css_string
-      ; dont_hash_prefixes
-      ; lazy_loading_optimization
-      }
-    =
+  let { Ppx_css_syntax.dont_hash; css_string; dont_hash_prefixes } =
     Ppx_css_syntax.parse_stylesheet_exn expr
   in
   let anonymous_declarations = Anonymous_declarations.For_stylesheet.create css_string in
@@ -972,7 +839,6 @@ let generate_struct ~loc ~disable_hashing (expr : expression) =
     ~expansion_kind:Stylesheet
     ~loc
     ~pos_for_hashing
-    ~lazy_loading_optimization
     ~dont_hash
     ~original_css_string:css_string.css_string
     ~css_string:
@@ -991,7 +857,6 @@ let generate_expression_from_css_declarations_and_options
   ~loc
   ~pos_for_hashing
   ~dont_hash
-  ~lazy_loading_optimization
   ~anonymous_declarations
   ~dont_hash_prefixes
   ~original_css_string
@@ -1015,7 +880,6 @@ let generate_expression_from_css_declarations_and_options
       ~original_css_string
       ~pos_for_hashing
       ~loc
-      ~lazy_loading_optimization
       ~css_string:(Anonymous_declarations.to_stylesheet_string anonymous_declarations)
       ~dont_hash
       ~dont_hash_prefixes
@@ -1050,19 +914,13 @@ let generate_inline_expression ~loc (expr : expression) ~disable_hashing
   let open (val Ast_builder.make loc) in
   let loc = { loc with loc_ghost = true } in
   let expr = loc_ghoster#expression expr in
-  let { Ppx_css_syntax.dont_hash
-      ; css_string
-      ; dont_hash_prefixes
-      ; lazy_loading_optimization
-      }
-    =
+  let { Ppx_css_syntax.dont_hash; css_string; dont_hash_prefixes } =
     Ppx_css_syntax.parse_inline_expression_exn expr
   in
   let anonymous_declarations = Anonymous_declarations.create css_string in
   generate_expression_from_css_declarations_and_options
     ~loc
     ~pos_for_hashing
-    ~lazy_loading_optimization
     ~dont_hash
     ~anonymous_declarations
     ~dont_hash_prefixes
@@ -1094,14 +952,12 @@ module For_css_inliner = struct
     ~css_string
     ~dont_hash_prefixes
     ~stylesheet_location
-    ~lazy_loading_optimization
     ~disable_hashing
     =
     let buffer = Buffer.create 1024 in
     let loc = Location.none in
     let%tydi { txt = module_expr; hoisted_structure_items; css_string_for_testing } =
       generate_struct_from_css_string_and_options
-        ~lazy_loading_optimization
         ~pos_for_hashing:stylesheet_location.loc_start
           (* Have to pass in the [loc_start] of the stylesheet as it's the only location
              we have *)
@@ -1216,10 +1072,18 @@ let register_hoisted_css =
         structure)
 ;;
 
+let reset_hoister =
+  Driver.Instrument.make ~position:Driver.Instrument.Before (fun structure ->
+    Hoister.reset ();
+    structure)
+;;
+
 let () =
+  Driver.register_transformation "css_reset_hoister" ~instrument:reset_hoister;
   Driver.register_transformation
     "css"
-    ~extensions:[ inline_extension; ml_extension ]
+    ~extensions:
+      ([ inline_extension; ml_extension ] @ force Data_type_extension.creation_extensions)
     ~instrument:register_hoisted_css
 ;;
 
@@ -1254,6 +1118,7 @@ module For_testing = struct
 
   let create_should_hash_identifier = create_should_hash_identifier
 
+  module Data_type_extension = Data_type_extension
   module Traverse_css = Traverse_css
 
   let ppx_css_expression_to_structure_item = Hoister.ppx_css_expression_to_structure_item

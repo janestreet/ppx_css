@@ -1,6 +1,0 @@
-(library
- (name test_setup_lib)
- (libraries bonsai_web.proc bonsai_web_test core patdiff.expect_test_patdiff
-   inline_css js_of_ocaml)
- (preprocess
-  (pps ppx_jane)))

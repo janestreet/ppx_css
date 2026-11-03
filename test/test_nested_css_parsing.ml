@@ -3,7 +3,6 @@ open Ppxlib
 open Ppx_css
 
 let loc = Test_util.loc_with_mock_name
-let () = Ppx_css_syntax.Preprocess_arguments.set_lazy_loading_optimization (Some true)
 
 let catch_location_error ~f =
   try f () with
@@ -22,9 +21,6 @@ let print_heading s =
 module%test [@name "styled component parsing tests"] _ = struct
   let test expr =
     catch_location_error ~f:(fun () ->
-      let () =
-        Ppx_css_syntax.Preprocess_arguments.set_lazy_loading_optimization (Some true)
-      in
       let%tydi { txt = expression; hoisted_structure_items; _ } =
         expr |> For_testing.generate_inline_expression ~loc ~disable_hashing:false
       in
@@ -53,12 +49,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__001___c128c9497d__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_c128c9497d|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_c128c9497d|}
             end
         end in Ppx_css_anonymous_style__002_.foo__inline_class
       Hoisted context:
@@ -66,9 +57,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__001___c128c9497d__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__001___c128c9497d__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__001___c128c9497d__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__001___c128c9497d__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -100,12 +91,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__003___73250f0682__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_73250f0682|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_73250f0682|}
             end
         end in Ppx_css_anonymous_style__004_.foo__inline_class
       Hoisted context:
@@ -113,9 +99,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__003___73250f0682__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__003___73250f0682__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__003___73250f0682__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__003___73250f0682__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -148,12 +134,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__005___fc9c10ff80__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_fc9c10ff80|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_fc9c10ff80|}
             end
         end in Ppx_css_anonymous_style__006_.foo__inline_class
       Hoisted context:
@@ -161,9 +142,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__005___fc9c10ff80__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__005___fc9c10ff80__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__005___fc9c10ff80__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__005___fc9c10ff80__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -199,12 +180,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__007___376eb61af5__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_376eb61af5|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_376eb61af5|}
             end
         end in Ppx_css_anonymous_style__008_.foo__inline_class
       Hoisted context:
@@ -212,9 +188,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__007___376eb61af5__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__007___376eb61af5__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__007___376eb61af5__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__007___376eb61af5__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -257,12 +233,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__009___90cbcaaec0__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_90cbcaaec0|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_90cbcaaec0|}
             end
         end in Ppx_css_anonymous_style__010_.foo__inline_class
       Hoisted context:
@@ -270,9 +241,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__009___90cbcaaec0__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__009___90cbcaaec0__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__009___90cbcaaec0__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__009___90cbcaaec0__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -295,12 +266,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__011___7f3c176a13__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_7f3c176a13|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_7f3c176a13|}
             end
         end in Ppx_css_anonymous_style__012_.foo__inline_class
       Hoisted context:
@@ -308,9 +274,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__011___7f3c176a13__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__011___7f3c176a13__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__011___7f3c176a13__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__011___7f3c176a13__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -333,12 +299,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__013___5ddb2fd957__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_5ddb2fd957|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_5ddb2fd957|}
             end
         end in Ppx_css_anonymous_style__014_.foo__inline_class
       Hoisted context:
@@ -346,9 +307,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__013___5ddb2fd957__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__013___5ddb2fd957__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__013___5ddb2fd957__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__013___5ddb2fd957__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -377,12 +338,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__015___d5872c5f9a__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_d5872c5f9a|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_d5872c5f9a|}
             end
         end in Ppx_css_anonymous_style__016_.foo__inline_class
       Hoisted context:
@@ -390,9 +346,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__015___d5872c5f9a__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__015___d5872c5f9a__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__015___d5872c5f9a__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__015___d5872c5f9a__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -420,12 +376,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__017___6ac0ce3144__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_6ac0ce3144|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_6ac0ce3144|}
             end
         end in Ppx_css_anonymous_style__018_.foo__inline_class
       Hoisted context:
@@ -433,9 +384,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__017___6ac0ce3144__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__017___6ac0ce3144__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__017___6ac0ce3144__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__017___6ac0ce3144__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -460,12 +411,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__019___25407932d4__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_25407932d4|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_25407932d4|}
             end
         end in Ppx_css_anonymous_style__020_.foo__inline_class
       Hoisted context:
@@ -473,9 +419,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__019___25407932d4__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__019___25407932d4__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__019___25407932d4__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__019___25407932d4__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -503,12 +449,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__021___fa8d487308__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_fa8d487308|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_fa8d487308|}
             end
         end in Ppx_css_anonymous_style__022_.foo__inline_class
       Hoisted context:
@@ -516,9 +457,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__021___fa8d487308__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__021___fa8d487308__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__021___fa8d487308__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__021___fa8d487308__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -546,12 +487,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__023___12b7200694__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_12b7200694|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_12b7200694|}
             end
         end in Ppx_css_anonymous_style__024_.foo__inline_class
       Hoisted context:
@@ -559,9 +495,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__023___12b7200694__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__023___12b7200694__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__023___12b7200694__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__023___12b7200694__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -589,12 +525,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__025___0e3138c57e__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_0e3138c57e|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_0e3138c57e|}
             end
         end in Ppx_css_anonymous_style__026_.foo__inline_class
       Hoisted context:
@@ -602,9 +533,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__025___0e3138c57e__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__025___0e3138c57e__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__025___0e3138c57e__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__025___0e3138c57e__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -635,12 +566,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__027___a53de17d04__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_a53de17d04|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_a53de17d04|}
             end
         end in Ppx_css_anonymous_style__028_.foo__inline_class
       Hoisted context:
@@ -648,9 +574,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__027___a53de17d04__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__027___a53de17d04__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__027___a53de17d04__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__027___a53de17d04__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -678,12 +604,7 @@ module%test [@name "styled component parsing tests"] _ = struct
           include
             struct
               let foo__inline_class =
-                Virtual_dom.Vdom.Attr.lazy_
-                  (lazy
-                     (Inline_css.Ppx_css_runtime.force
-                        Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__029___c5b177d83e__group_0;
-                      Virtual_dom.Vdom.Attr.class_
-                        {|foo__inline_class_hash_c5b177d83e|}))
+                Virtual_dom.Vdom.Attr.class_ {|foo__inline_class_hash_c5b177d83e|}
             end
         end in Ppx_css_anonymous_style__030_.foo__inline_class
       Hoisted context:
@@ -691,9 +612,9 @@ module%test [@name "styled component parsing tests"] _ = struct
       let sheet_x__029___c5b177d83e__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__029___c5b177d83e__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__029___c5b177d83e__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__029___c5b177d83e__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -732,12 +653,12 @@ module%test [@name "stylesheet parsing tests"] _ = struct
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
       let () =
-        Inline_css.Private.update_stylesheet sheet_x__031___9be7bfaafa__0
-          {|
+        Inline_css.Private.update_stylesheet' sheet_x__031___9be7bfaafa__0
+          (Inline_css.Ppx_css_runtime.string {|
       /* app/foo/foo.ml */
 
       & {
-      }|}
+      }|})
       |xxx}]
   ;;
 
@@ -758,21 +679,16 @@ module%test [@name "stylesheet parsing tests"] _ = struct
       module Default : S =
         struct
           module For_referencing = struct let foo = {|foo_hash_e9a6abc84b|} end
-          let foo =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__032___e9a6abc84b__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|foo_hash_e9a6abc84b|}))
+          let foo = Virtual_dom.Vdom.Attr.class_ {|foo_hash_e9a6abc84b|}
         end
       include Default
       let default : t = (module Default)
       let sheet_x__032___e9a6abc84b__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__032___e9a6abc84b__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__032___e9a6abc84b__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__032___e9a6abc84b__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -808,33 +724,18 @@ module%test [@name "stylesheet parsing tests"] _ = struct
               let baz = {|baz_hash_04d8734ca2|}
               let foo = {|foo_hash_04d8734ca2|}
             end
-          let bar =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__033___04d8734ca2__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|bar_hash_04d8734ca2|}))
-          let baz =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__033___04d8734ca2__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|baz_hash_04d8734ca2|}))
-          let foo =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__033___04d8734ca2__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|foo_hash_04d8734ca2|}))
+          let bar = Virtual_dom.Vdom.Attr.class_ {|bar_hash_04d8734ca2|}
+          let baz = Virtual_dom.Vdom.Attr.class_ {|baz_hash_04d8734ca2|}
+          let foo = Virtual_dom.Vdom.Attr.class_ {|foo_hash_04d8734ca2|}
         end
       include Default
       let default : t = (module Default)
       let sheet_x__033___04d8734ca2__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__033___04d8734ca2__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__033___04d8734ca2__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__033___04d8734ca2__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 
@@ -874,33 +775,18 @@ module%test [@name "stylesheet parsing tests"] _ = struct
               let baz = {|baz_hash_04d8734ca2|}
               let foo = {|foo_hash_04d8734ca2|}
             end
-          let bar =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__034___04d8734ca2__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|bar_hash_04d8734ca2|}))
-          let baz =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__034___04d8734ca2__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|baz_hash_04d8734ca2|}))
-          let foo =
-            Virtual_dom.Vdom.Attr.lazy_
-              (lazy
-                 (Inline_css.Ppx_css_runtime.force
-                    Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__034___04d8734ca2__group_0;
-                  Virtual_dom.Vdom.Attr.class_ {|foo_hash_04d8734ca2|}))
+          let bar = Virtual_dom.Vdom.Attr.class_ {|bar_hash_04d8734ca2|}
+          let baz = Virtual_dom.Vdom.Attr.class_ {|baz_hash_04d8734ca2|}
+          let foo = Virtual_dom.Vdom.Attr.class_ {|foo_hash_04d8734ca2|}
         end
       include Default
       let default : t = (module Default)
       let sheet_x__034___04d8734ca2__0 =
         let sheet = Inline_css.Private.create_stylesheet () in
         Inline_css.Private.append_stylesheet sheet; sheet
-      let update_sheet_lazy_fn_x__034___04d8734ca2__group_0 =
-        lazy
-          (Inline_css.Private.update_stylesheet sheet_x__034___04d8734ca2__0
+      let () =
+        Inline_css.Private.update_stylesheet' sheet_x__034___04d8734ca2__0
+          (Inline_css.Ppx_css_runtime.string
              {|
       /* app/foo/foo.ml */
 

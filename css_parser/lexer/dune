@@ -4,4 +4,4 @@
  (libraries core css_parser_common ocaml-compiler-libs.common
    compiler-libs.common core_kernel.reversed_list sedlex)
  (preprocess
-  (pps ppx_jane sedlex.ppx)))
+  (pps ppx_jane sedlex.ppx -compare-require-explicit-locality)))

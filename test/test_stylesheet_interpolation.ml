@@ -3,7 +3,6 @@ open Ppxlib
 open Ppx_css
 
 let loc = Test_util.loc_with_mock_name
-let () = Ppx_css_syntax.Preprocess_arguments.set_lazy_loading_optimization (Some true)
 
 let catch_location_error ~f =
   try f () with
@@ -27,7 +26,7 @@ let%expect_test "basic" =
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color};
+      background-color: #{color};
   }|}];
   [%expect
     {xxx|
@@ -46,32 +45,28 @@ let%expect_test "basic" =
         let ppx_css__internal_anonymous_variables__001_ =
           let ppx_css_temp_variable__003_ = (((color)[@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_1_hash_1cf8ea41b4|},
+            [({|--ppx_css_foo_anon_variable_1_hash_197dfae78d|},
                ppx_css_temp_variable__003_)]
-        module For_referencing = struct let hello = {|hello_hash_1cf8ea41b4|} end
+        module For_referencing = struct let hello = {|hello_hash_197dfae78d|} end
         let hello =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__002___1cf8ea41b4__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|hello_hash_1cf8ea41b4|})
-                    ppx_css__internal_anonymous_variables__001_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|hello_hash_197dfae78d|})
+              ppx_css__internal_anonymous_variables__001_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__002___1cf8ea41b4__0 =
+    let sheet_x__002___197dfae78d__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__002___1cf8ea41b4__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__002___1cf8ea41b4__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__002___197dfae78d__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hello_hash_1cf8ea41b4 {
-      background-color: var(--ppx_css_foo_anon_variable_1_hash_1cf8ea41b4);
+    .hello_hash_197dfae78d {
+      background-color: var(--ppx_css_foo_anon_variable_1_hash_197dfae78d);
     }|})
     |xxx}]
 ;;
@@ -81,8 +76,8 @@ let%expect_test "basic with many variables" =
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color};
-      color: %{color2};
+      background-color: #{color};
+      color: #{color2};
   }|}];
   [%expect
     {xxx|
@@ -102,35 +97,31 @@ let%expect_test "basic with many variables" =
           let ppx_css_temp_variable__006_ = (((color)[@merlin.focus ]) : string) in
           let ppx_css_temp_variable__007_ = (((color2)[@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_2_hash_1934b652f4|},
+            [({|--ppx_css_foo_anon_variable_2_hash_80751110d9|},
                ppx_css_temp_variable__006_);
-            ({|--ppx_css_foo_anon_variable_3_hash_1934b652f4|},
+            ({|--ppx_css_foo_anon_variable_3_hash_80751110d9|},
               ppx_css_temp_variable__007_)]
-        module For_referencing = struct let hello = {|hello_hash_1934b652f4|} end
+        module For_referencing = struct let hello = {|hello_hash_80751110d9|} end
         let hello =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__005___1934b652f4__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|hello_hash_1934b652f4|})
-                    ppx_css__internal_anonymous_variables__004_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|hello_hash_80751110d9|})
+              ppx_css__internal_anonymous_variables__004_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__005___1934b652f4__0 =
+    let sheet_x__005___80751110d9__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__005___1934b652f4__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__005___1934b652f4__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__005___80751110d9__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hello_hash_1934b652f4 {
-      background-color: var(--ppx_css_foo_anon_variable_2_hash_1934b652f4);
-      color: var(--ppx_css_foo_anon_variable_3_hash_1934b652f4);
+    .hello_hash_80751110d9 {
+      background-color: var(--ppx_css_foo_anon_variable_2_hash_80751110d9);
+      color: var(--ppx_css_foo_anon_variable_3_hash_80751110d9);
     }|})
     |xxx}]
 ;;
@@ -140,8 +131,8 @@ let%expect_test "basic with modules" =
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color#Css_gen.Color};
-      min-width: %{width#Css_gen.Length};
+      background-color: #{color#Css_gen.Color};
+      min-width: #{width#Css_gen.Length};
   }|}];
   [%expect
     {xxx|
@@ -163,35 +154,31 @@ let%expect_test "basic with modules" =
           let ppx_css_temp_variable__011_ =
             (((Css_gen.Length.to_string_css width)[@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_4_hash_58ff4c7f8d|},
+            [({|--ppx_css_foo_anon_variable_4_hash_a2a280d7e4|},
                ppx_css_temp_variable__010_);
-            ({|--ppx_css_foo_anon_variable_5_hash_58ff4c7f8d|},
+            ({|--ppx_css_foo_anon_variable_5_hash_a2a280d7e4|},
               ppx_css_temp_variable__011_)]
-        module For_referencing = struct let hello = {|hello_hash_58ff4c7f8d|} end
+        module For_referencing = struct let hello = {|hello_hash_a2a280d7e4|} end
         let hello =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__009___58ff4c7f8d__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|hello_hash_58ff4c7f8d|})
-                    ppx_css__internal_anonymous_variables__008_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|hello_hash_a2a280d7e4|})
+              ppx_css__internal_anonymous_variables__008_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__009___58ff4c7f8d__0 =
+    let sheet_x__009___a2a280d7e4__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__009___58ff4c7f8d__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__009___58ff4c7f8d__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__009___a2a280d7e4__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hello_hash_58ff4c7f8d {
-      background-color: var(--ppx_css_foo_anon_variable_4_hash_58ff4c7f8d);
-      min-width: var(--ppx_css_foo_anon_variable_5_hash_58ff4c7f8d);
+    .hello_hash_a2a280d7e4 {
+      background-color: var(--ppx_css_foo_anon_variable_4_hash_a2a280d7e4);
+      min-width: var(--ppx_css_foo_anon_variable_5_hash_a2a280d7e4);
     }|})
     |xxx}]
 ;;
@@ -201,10 +188,10 @@ let%expect_test "Evaluation order matters" =
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{first ()#Css_gen.Color};
-      background-color: %{second ()#Beep};
-      background-color: %{third ()};
-      background-color: %{fourth ()#Css_gen.Color};
+      background-color: #{first ()#Css_gen.Color};
+      background-color: #{second ()#Beep};
+      background-color: #{third ()};
+      background-color: #{fourth ()#Css_gen.Color};
   }|}];
   [%expect
     {xxx|
@@ -232,41 +219,37 @@ let%expect_test "Evaluation order matters" =
             (((Css_gen.Color.to_string_css (fourth ()))
             [@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_6_hash_3813a8f4d2|},
+            [({|--ppx_css_foo_anon_variable_6_hash_e5bb3f5b6c|},
                ppx_css_temp_variable__014_);
-            ({|--ppx_css_foo_anon_variable_7_hash_3813a8f4d2|},
+            ({|--ppx_css_foo_anon_variable_7_hash_e5bb3f5b6c|},
               ppx_css_temp_variable__015_);
-            ({|--ppx_css_foo_anon_variable_8_hash_3813a8f4d2|},
+            ({|--ppx_css_foo_anon_variable_8_hash_e5bb3f5b6c|},
               ppx_css_temp_variable__016_);
-            ({|--ppx_css_foo_anon_variable_9_hash_3813a8f4d2|},
+            ({|--ppx_css_foo_anon_variable_9_hash_e5bb3f5b6c|},
               ppx_css_temp_variable__017_)]
-        module For_referencing = struct let hello = {|hello_hash_3813a8f4d2|} end
+        module For_referencing = struct let hello = {|hello_hash_e5bb3f5b6c|} end
         let hello =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__013___3813a8f4d2__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|hello_hash_3813a8f4d2|})
-                    ppx_css__internal_anonymous_variables__012_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|hello_hash_e5bb3f5b6c|})
+              ppx_css__internal_anonymous_variables__012_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__013___3813a8f4d2__0 =
+    let sheet_x__013___e5bb3f5b6c__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__013___3813a8f4d2__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__013___3813a8f4d2__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__013___e5bb3f5b6c__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hello_hash_3813a8f4d2 {
-      background-color: var(--ppx_css_foo_anon_variable_6_hash_3813a8f4d2);
-      background-color: var(--ppx_css_foo_anon_variable_7_hash_3813a8f4d2);
-      background-color: var(--ppx_css_foo_anon_variable_8_hash_3813a8f4d2);
-      background-color: var(--ppx_css_foo_anon_variable_9_hash_3813a8f4d2);
+    .hello_hash_e5bb3f5b6c {
+      background-color: var(--ppx_css_foo_anon_variable_6_hash_e5bb3f5b6c);
+      background-color: var(--ppx_css_foo_anon_variable_7_hash_e5bb3f5b6c);
+      background-color: var(--ppx_css_foo_anon_variable_8_hash_e5bb3f5b6c);
+      background-color: var(--ppx_css_foo_anon_variable_9_hash_e5bb3f5b6c);
     }|})
     |xxx}]
 ;;
@@ -278,7 +261,7 @@ let%expect_test "Anonymous variable and user defined variable are both hashed (d
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color};
+      background-color: #{color};
       width : var(--bar);
   }|}];
   [%expect
@@ -303,7 +286,7 @@ let%expect_test "Anonymous variable and user defined variable are both hashed (d
         let ppx_css__internal_anonymous_variables__018_ =
           let ppx_css_temp_variable__020_ = (((color)[@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_10_hash_a6ac6c0f21|},
+            [({|--ppx_css_foo_anon_variable_10_hash_93ab590d6d|},
                ppx_css_temp_variable__020_)]
         module Variables =
           struct
@@ -313,7 +296,7 @@ let%expect_test "Anonymous variable and user defined variable are both hashed (d
                 match bar with
                 | None -> ppx_css_acc__021_
                 | Some ppx_css_value__022_ ->
-                    ({|--bar_hash_a6ac6c0f21|}, ppx_css_value__022_) ::
+                    ({|--bar_hash_93ab590d6d|}, ppx_css_value__022_) ::
                     ppx_css_acc__021_ in
               Virtual_dom.Vdom.Attr.combine
                 ppx_css__internal_anonymous_variables__018_
@@ -323,33 +306,29 @@ let%expect_test "Anonymous variable and user defined variable are both hashed (d
           end
         module For_referencing =
           struct
-            let bar = {|--bar_hash_a6ac6c0f21|}
-            let hello = {|hello_hash_a6ac6c0f21|}
+            let bar = {|--bar_hash_93ab590d6d|}
+            let hello = {|hello_hash_93ab590d6d|}
           end
         let hello =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__019___a6ac6c0f21__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|hello_hash_a6ac6c0f21|})
-                    ppx_css__internal_anonymous_variables__018_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|hello_hash_93ab590d6d|})
+              ppx_css__internal_anonymous_variables__018_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__019___a6ac6c0f21__0 =
+    let sheet_x__019___93ab590d6d__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__019___a6ac6c0f21__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__019___a6ac6c0f21__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__019___93ab590d6d__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hello_hash_a6ac6c0f21 {
-      background-color: var(--ppx_css_foo_anon_variable_10_hash_a6ac6c0f21);
-      width: var(--bar_hash_a6ac6c0f21);
+    .hello_hash_93ab590d6d {
+      background-color: var(--ppx_css_foo_anon_variable_10_hash_93ab590d6d);
+      width: var(--bar_hash_93ab590d6d);
     }|})
     |xxx}]
 ;;
@@ -361,7 +340,7 @@ let%expect_test "Anonymous variable and user defined variable are both hashed (d
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color};
+      background-color: #{color};
       width : var(--bar);
   }|}
         ~rewrite:[ "--bar", "--foo" ]];
@@ -380,7 +359,7 @@ let%expect_test "dont hash" =
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color};
+      background-color: #{color};
       width : var(--bar);
   }|}
         ~dont_hash:[ "--bar" ]];
@@ -406,7 +385,7 @@ let%expect_test "dont hash" =
         let ppx_css__internal_anonymous_variables__024_ =
           let ppx_css_temp_variable__026_ = (((color)[@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_11_hash_a6ac6c0f21|},
+            [({|--ppx_css_foo_anon_variable_11_hash_93ab590d6d|},
                ppx_css_temp_variable__026_)]
         module Variables =
           struct
@@ -425,30 +404,26 @@ let%expect_test "dont hash" =
           end
         module For_referencing =
           struct let bar = {|--bar|}
-                 let hello = {|hello_hash_a6ac6c0f21|} end
+                 let hello = {|hello_hash_93ab590d6d|} end
         let hello =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__025___a6ac6c0f21__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|hello_hash_a6ac6c0f21|})
-                    ppx_css__internal_anonymous_variables__024_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|hello_hash_93ab590d6d|})
+              ppx_css__internal_anonymous_variables__024_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__025___a6ac6c0f21__0 =
+    let sheet_x__025___93ab590d6d__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__025___a6ac6c0f21__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__025___a6ac6c0f21__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__025___93ab590d6d__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hello_hash_a6ac6c0f21 {
-      background-color: var(--ppx_css_foo_anon_variable_11_hash_a6ac6c0f21);
+    .hello_hash_93ab590d6d {
+      background-color: var(--ppx_css_foo_anon_variable_11_hash_93ab590d6d);
       width: var(--bar);
     }|})
     |xxx}]
@@ -459,7 +434,7 @@ let%expect_test "dont hash prefixes does not affect anonymous variables" =
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color};
+      background-color: #{color};
       width : var(--bar);
   }|}
         ~dont_hash_prefixes:[ "--" ]];
@@ -485,7 +460,7 @@ let%expect_test "dont hash prefixes does not affect anonymous variables" =
         let ppx_css__internal_anonymous_variables__030_ =
           let ppx_css_temp_variable__032_ = (((color)[@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_12_hash_a6ac6c0f21|},
+            [({|--ppx_css_foo_anon_variable_12_hash_93ab590d6d|},
                ppx_css_temp_variable__032_)]
         module Variables =
           struct
@@ -504,30 +479,26 @@ let%expect_test "dont hash prefixes does not affect anonymous variables" =
           end
         module For_referencing =
           struct let bar = {|--bar|}
-                 let hello = {|hello_hash_a6ac6c0f21|} end
+                 let hello = {|hello_hash_93ab590d6d|} end
         let hello =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__031___a6ac6c0f21__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|hello_hash_a6ac6c0f21|})
-                    ppx_css__internal_anonymous_variables__030_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|hello_hash_93ab590d6d|})
+              ppx_css__internal_anonymous_variables__030_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__031___a6ac6c0f21__0 =
+    let sheet_x__031___93ab590d6d__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__031___a6ac6c0f21__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__031___a6ac6c0f21__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__031___93ab590d6d__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hello_hash_a6ac6c0f21 {
-      background-color: var(--ppx_css_foo_anon_variable_12_hash_a6ac6c0f21);
+    .hello_hash_93ab590d6d {
+      background-color: var(--ppx_css_foo_anon_variable_12_hash_93ab590d6d);
       width: var(--bar);
     }|})
     |xxx}]
@@ -538,7 +509,7 @@ let%expect_test "dont hash prefixes does not affect anonymous variables" =
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color};
+      background-color: #{color};
       width : var(--bar);
   }|}
         ~dont_hash_prefixes:[ "--" ]];
@@ -564,7 +535,7 @@ let%expect_test "dont hash prefixes does not affect anonymous variables" =
         let ppx_css__internal_anonymous_variables__036_ =
           let ppx_css_temp_variable__038_ = (((color)[@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_13_hash_a6ac6c0f21|},
+            [({|--ppx_css_foo_anon_variable_13_hash_93ab590d6d|},
                ppx_css_temp_variable__038_)]
         module Variables =
           struct
@@ -583,30 +554,26 @@ let%expect_test "dont hash prefixes does not affect anonymous variables" =
           end
         module For_referencing =
           struct let bar = {|--bar|}
-                 let hello = {|hello_hash_a6ac6c0f21|} end
+                 let hello = {|hello_hash_93ab590d6d|} end
         let hello =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__037___a6ac6c0f21__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|hello_hash_a6ac6c0f21|})
-                    ppx_css__internal_anonymous_variables__036_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|hello_hash_93ab590d6d|})
+              ppx_css__internal_anonymous_variables__036_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__037___a6ac6c0f21__0 =
+    let sheet_x__037___93ab590d6d__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__037___a6ac6c0f21__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__037___a6ac6c0f21__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__037___93ab590d6d__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .hello_hash_a6ac6c0f21 {
-      background-color: var(--ppx_css_foo_anon_variable_13_hash_a6ac6c0f21);
+    .hello_hash_93ab590d6d {
+      background-color: var(--ppx_css_foo_anon_variable_13_hash_93ab590d6d);
       width: var(--bar);
     }|})
     |xxx}]
@@ -617,7 +584,7 @@ let%expect_test "dont-hash-prefixes unused" =
     [%expr
       stylesheet
         {|.hello {
-      background-color: %{color};
+      background-color: #{color};
   }|}
         ~dont_hash_prefixes:[ "--" ]];
   [%expect {xxx| Unused prefixes: (--) |xxx}]
@@ -629,9 +596,9 @@ let%expect_test "duplicate classes, many classes" =
     [%expr
       stylesheet
         {|
-        .a, .b, .c:not(.d) { background-color: %{f ()}; }
+        .a, .b, .c:not(.d) { background-color: #{f ()}; }
 
-        .d:hover .a { background-color: %{g ()#Color}; }
+        .d:hover .a { background-color: #{g ()#Color}; }
         |}];
   [%expect
     {xxx|
@@ -656,77 +623,63 @@ let%expect_test "duplicate classes, many classes" =
           let ppx_css_temp_variable__046_ = (((Color.to_string_css (g ()))
             [@merlin.focus ]) : string) in
           Virtual_dom.Vdom.Attr.__css_vars_no_kebabs
-            [({|--ppx_css_foo_anon_variable_15_hash_e9cc665259|},
+            [({|--ppx_css_foo_anon_variable_15_hash_5a11a796c0|},
                ppx_css_temp_variable__045_);
-            ({|--ppx_css_foo_anon_variable_16_hash_e9cc665259|},
+            ({|--ppx_css_foo_anon_variable_16_hash_5a11a796c0|},
               ppx_css_temp_variable__046_)]
         module For_referencing =
           struct
-            let a = {|a_hash_e9cc665259|}
-            let b = {|b_hash_e9cc665259|}
-            let c = {|c_hash_e9cc665259|}
-            let d = {|d_hash_e9cc665259|}
+            let a = {|a_hash_5a11a796c0|}
+            let b = {|b_hash_5a11a796c0|}
+            let c = {|c_hash_5a11a796c0|}
+            let d = {|d_hash_5a11a796c0|}
           end
         let a =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__044___e9cc665259__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|a_hash_e9cc665259|})
-                    ppx_css__internal_anonymous_variables__043_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|a_hash_5a11a796c0|})
+              ppx_css__internal_anonymous_variables__043_)
+          [@merlin.focus ])
         let b =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__044___e9cc665259__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|b_hash_e9cc665259|})
-                    ppx_css__internal_anonymous_variables__043_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|b_hash_5a11a796c0|})
+              ppx_css__internal_anonymous_variables__043_)
+          [@merlin.focus ])
         let c =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__044___e9cc665259__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|c_hash_e9cc665259|})
-                    ppx_css__internal_anonymous_variables__043_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|c_hash_5a11a796c0|})
+              ppx_css__internal_anonymous_variables__043_)
+          [@merlin.focus ])
         let d =
-          Virtual_dom.Vdom.Attr.lazy_
-            (lazy
-               (Inline_css.Ppx_css_runtime.force
-                  Ppx_css_hoister_do_not_collide.update_sheet_lazy_fn_x__044___e9cc665259__group_0;
-                ((Virtual_dom.Vdom.Attr.combine
-                    (Virtual_dom.Vdom.Attr.class_ {|d_hash_e9cc665259|})
-                    ppx_css__internal_anonymous_variables__043_)
-                [@merlin.focus ])))
+          ((Virtual_dom.Vdom.Attr.combine
+              (Virtual_dom.Vdom.Attr.class_ {|d_hash_5a11a796c0|})
+              ppx_css__internal_anonymous_variables__043_)
+          [@merlin.focus ])
       end
     include Default
     let default : t = (module Default)
-    let sheet_x__044___e9cc665259__0 =
+    let sheet_x__044___5a11a796c0__0 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let sheet_x__044___e9cc665259__1 =
+    let sheet_x__044___5a11a796c0__1 =
       let sheet = Inline_css.Private.create_stylesheet () in
       Inline_css.Private.append_stylesheet sheet; sheet
-    let update_sheet_lazy_fn_x__044___e9cc665259__group_0 =
-      lazy
-        (Inline_css.Private.update_stylesheet sheet_x__044___e9cc665259__0
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__044___5a11a796c0__0
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .a_hash_e9cc665259, .b_hash_e9cc665259, .c_hash_e9cc665259:not(.d_hash_e9cc665259) {
-      background-color: var(--ppx_css_foo_anon_variable_15_hash_e9cc665259);
-    }|};
-         Inline_css.Private.update_stylesheet sheet_x__044___e9cc665259__1
+    .a_hash_5a11a796c0, .b_hash_5a11a796c0, .c_hash_5a11a796c0:not(.d_hash_5a11a796c0) {
+      background-color: var(--ppx_css_foo_anon_variable_15_hash_5a11a796c0);
+    }|})
+    let () =
+      Inline_css.Private.update_stylesheet' sheet_x__044___5a11a796c0__1
+        (Inline_css.Ppx_css_runtime.string
            {|
     /* app/foo/foo.ml */
 
-    .d_hash_e9cc665259:hover .a_hash_e9cc665259 {
-      background-color: var(--ppx_css_foo_anon_variable_16_hash_e9cc665259);
+    .d_hash_5a11a796c0:hover .a_hash_5a11a796c0 {
+      background-color: var(--ppx_css_foo_anon_variable_16_hash_5a11a796c0);
     }|})
     |xxx}]
 ;;

@@ -25,8 +25,6 @@ module For_css_inliner : sig
     -> css_string:string
     -> dont_hash_prefixes:string list
     -> stylesheet_location:location
-    -> lazy_loading_optimization:
-         Ppx_css_syntax.Preprocess_arguments.lazy_loading_optimization
     -> disable_hashing:bool
     -> result
 
@@ -70,6 +68,7 @@ module For_testing : sig
     -> f:(Css_identifier.t -> location -> label)
     -> Stable_stylesheet.t
 
+  module Data_type_extension = Data_type_extension
   module Traverse_css = Traverse_css
 
   val ppx_css_expression_to_structure_item : loc:location -> expression -> structure_item

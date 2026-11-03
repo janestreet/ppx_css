@@ -1,5 +1,0 @@
-(library
- (name test_turn_off_laziness_no_argument)
- (libraries test_setup_lib)
- (preprocess
-  (pps ppx_jane ppx_css)))

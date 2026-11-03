@@ -5,4 +5,4 @@
  (libraries core_unix.command_unix core css_parser_common file_path
    filesystem.core ppx_css ppx_css_syntax ppxlib)
  (preprocess
-  (pps ppx_jane)))
+  (pps ppx_jane -compare-require-explicit-locality)))

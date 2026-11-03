@@ -16,6 +16,7 @@ depends: [
   "core"
   "core_kernel"
   "core_unix"
+  "css_values"
   "file_path"
   "filesystem"
   "ppx_here"
@@ -31,7 +32,7 @@ depends: [
   "js_of_ocaml-ppx"     {>= "6.0.0"}
   "ocaml-compiler-libs" {>= "v0.11.0"}
   "ocamlgraph"          {= "2.0.0"}
-  "ppxlib"              {>= "0.33.0" & < "0.36.0"}
+  "ppxlib"              {>= "0.39.0"}
   "sedlex"              {>= "3.6"}
 ]
 available: arch != "x86_32"

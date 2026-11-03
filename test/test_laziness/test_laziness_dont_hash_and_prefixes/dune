@@ -1,5 +1,0 @@
-(library
- (name test_laziness_dont_hash_and_prefixes)
- (libraries test_setup_lib)
- (preprocess
-  (pps ppx_jane ppx_css -lazy-loading-optimization=true)))

@@ -9,8 +9,8 @@ let _ : Vdom.Attr.t =
   [%css
     {|
       background-color: tomato;
-      height: %{height#Css_gen.Length};
-      width: %{"2px"};
+      height: #{height#Css_gen.Length};
+      width: #{"2px"};
 
       .i-should-not-be-hashed {
         background-color: rebeccapurple;

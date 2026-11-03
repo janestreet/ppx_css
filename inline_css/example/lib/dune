@@ -2,7 +2,7 @@
  (name inline_css_example_lib)
  (libraries core inline_css js_of_ocaml)
  (preprocess
-  (pps ppx_css ppx_jane)))
+  (pps ppx_css ppx_jane -compare-require-explicit-locality)))
 
 (alias
  (name default)

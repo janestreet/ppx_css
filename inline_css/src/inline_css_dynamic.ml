@@ -48,6 +48,6 @@ module S = struct
   ;;
 end
 
-module Hook = Vdom.Attr.Hooks.Make (S)
+module Hook = Vdom.Attr.Hooks.Make_js_of_ocaml (S)
 
 let attr s = Vdom.Attr.create_hook "inline-css-dynamic" (Hook.create s)

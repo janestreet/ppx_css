@@ -1,9 +1,9 @@
 (executables
- (modes byte exe)
  (names make_css)
  (libraries core inline_css inline_css_example_lib js_of_ocaml re)
  (preprocess
-  (pps ppx_jane)))
+  (pps ppx_jane -compare-require-explicit-locality))
+ (modes js wasm byte exe))
 
 (rule
  (targets style.css)

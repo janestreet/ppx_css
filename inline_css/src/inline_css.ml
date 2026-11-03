@@ -39,12 +39,27 @@ let update_stylesheet sheet css_string =
   | Error error -> print_or_fail_silently error
 ;;
 
+let update_stylesheet' sheet css_string =
+  match sheet with
+  | Ok sheet -> Stylesheet.update_stylesheet' sheet css_string
+  | Error error -> print_or_fail_silently error
+;;
+
 module For_testing = struct
   let reinitialize_stylesheet = Stylesheet.For_testing.reinitialize
 end
 
 module Ppx_css_runtime = struct
   let force lazy_ = Core.Lazy.force lazy_
+
+  (** [string] is re-exported so that we can use it in the css dune build rule without
+      having all users of the build rule having to directly depend on [js_of_ocaml] as a
+      library. This just maintains backwards compatibility as [js_of_ocaml] was not a
+      required dependency for the build rule *)
+  external string
+    :  string
+    -> Js_of_ocaml.Js.js_string Js_of_ocaml.Js.t
+    = "caml_jsstring_of_string"
 end
 
 module Private = struct
@@ -54,6 +69,7 @@ module Private = struct
   let append = create_and_append
   let prepend = create_and_prepend
   let update_stylesheet = update_stylesheet
+  let update_stylesheet' = update_stylesheet'
 
   module Dynamic = Inline_css_dynamic
 end
